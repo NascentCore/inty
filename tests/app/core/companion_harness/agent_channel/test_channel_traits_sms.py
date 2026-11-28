@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from app.core.companion_harness.companion.runtime_channel import ChannelKind
-from app.services.agentic_channel.companion_guest_provision import (
-    companion_guest_agent_name,
-)
-from app.core.companion_harness.prompting.bundle import PromptBundle
 from app.core.companion_harness.companion.prompt_stack import (
     output_format_prompt_slice_for_runtime_channel,
+)
+from app.core.companion_harness.companion.runtime_channel import ChannelKind
+from app.core.companion_harness.prompting.bundle import PromptBundle
+from app.services.agentic_channel.companion_guest_provision import (
+    companion_guest_agent_name,
 )
 
 
