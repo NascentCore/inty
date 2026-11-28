@@ -76,36 +76,64 @@ def _html_to_text(html: str) -> tuple[str, str]:
 _SENT_SPLIT = re.compile(r"(?<=[.!?。！？])\s+")
 
 
-def _paragraphs_and_sentences(body: str, max_bullets: int) -> list[str]:
-    if not body.strip():
-        return []
+def _append_paragraph_or_sentence_chunks(
+    chunks: list[str],
+    *,
+    paragraph: str,
+    max_chunks: int,
+) -> None:
+    if len(chunks) >= max_chunks:
+        return
+    if len(paragraph) <= 500:
+        chunks.append(paragraph)
+        return
+    parts = [s.strip() for s in _SENT_SPLIT.split(paragraph) if s.strip()]
+    for sentence in parts:
+        if len(chunks) >= max_chunks:
+            return
+        if len(sentence) > 15:
+            chunks.append(sentence)
+
+
+def _paragraph_chunks_from_body(body: str, max_chunks: int) -> list[str]:
     chunks: list[str] = []
     paras = [p.strip() for p in re.split(r"\n\s*\n+", body) if p.strip()]
-    for p in paras:
-        if len(chunks) >= max_bullets * 3:
+    for paragraph in paras:
+        if len(chunks) >= max_chunks:
             break
-        if len(p) <= 500:
-            chunks.append(p)
-        else:
-            parts = [s.strip() for s in _SENT_SPLIT.split(p) if s.strip()]
-            for s in parts:
-                if len(chunks) >= max_bullets * 3:
-                    break
-                if len(s) > 15:
-                    chunks.append(s)
+        _append_paragraph_or_sentence_chunks(
+            chunks,
+            paragraph=paragraph,
+            max_chunks=max_chunks,
+        )
+    return chunks
+
+
+def _dedupe_chunks_into_bullets(
+    chunks: list[str],
+    max_bullets: int,
+) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
-    for c in chunks:
-        key = c[:240]
+    for chunk in chunks:
+        key = chunk[:240]
         if key in seen:
             continue
         seen.add(key)
-        if len(c) < 20:
+        if len(chunk) < 20:
             continue
-        out.append(c)
+        out.append(chunk)
         if len(out) >= max_bullets:
             break
     return out
+
+
+def _paragraphs_and_sentences(body: str, max_bullets: int) -> list[str]:
+    if not body.strip():
+        return []
+    max_chunks = max_bullets * 3
+    chunks = _paragraph_chunks_from_body(body, max_chunks)
+    return _dedupe_chunks_into_bullets(chunks, max_bullets)
 
 
 def _build_summary_markdown(
