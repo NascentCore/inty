@@ -6,14 +6,14 @@ from typing import Any
 
 import pytest
 
+from app.core.companion_harness.providers.openai_compatible_clients import (
+    OpenAICompatibleClientOptions,
+)
 from app.core.llms import client as llm_client_module
 from app.core.llms.client import (
     AsyncLlmClient,
     CompanionLLMConfig,
     LlmClient,
-)
-from app.core.companion_harness.providers.openai_compatible_clients import (
-    OpenAICompatibleClientOptions,
 )
 
 

@@ -709,6 +709,6 @@ Open PRs checked: #4145 (`cursor/agent-maintenance-tasks-nov27-638`), #4142 (`tu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-nov28-641`)
 
-- [ ] **HYGIENE-2026-641** `tools/tool_background.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-642** `agent_channel/test_channel_traits_sms.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-643** `companion/test_companion_llm_client.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-641** `tools/tool_background.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
+- [x] **HYGIENE-2026-642** `agent_channel/test_channel_traits_sms.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
+- [x] **HYGIENE-2026-643** `companion/test_companion_llm_client.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
