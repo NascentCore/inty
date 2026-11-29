@@ -70,12 +70,10 @@ def _capability_settled_dual_chat_leg_system_messages() -> list[dict[str, Any]]:
     return []
 
 
-def _persona_settled_user_turn_system_messages(
-    *,
+def _persona_settled_identity_and_relationship_slices(
     bundle: PromptBundle,
-    context: ContextMeta,
-    include_significance_perception_slice: bool,
 ) -> list[dict[str, Any]]:
+    """Identity, soul, style, and optional companionship heading slices."""
     out: list[dict[str, Any]] = [
         _system_message(bundle.identity.strip()),
         _system_message(bundle.soul.strip()),
@@ -87,28 +85,67 @@ def _persona_settled_user_turn_system_messages(
                 COMPANIONSHIP_SYSTEM_HEADING + bundle.companionship_md.strip()
             )
         )
+    return out
+
+
+def _persona_settled_world_and_user_slices(
+    bundle: PromptBundle,
+) -> list[dict[str, Any]]:
+    """TechnoCore, LivingSphere, persistence clause, and USER.md slices."""
+    out: list[dict[str, Any]] = []
     if bundle.techno_core_md.strip():
         out.append(_system_message(bundle.techno_core_md.strip()))
     if bundle.living_sphere_md.strip():
         out.append(_system_message(bundle.living_sphere_md.strip()))
     out.append(_system_message(_living_sphere_persistence_clause()))
     out.append(_system_message(bundle.user_md.strip()))
+    return out
+
+
+def _persona_settled_private_memory_slices(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    include_significance_perception_slice: bool,
+) -> list[dict[str, Any]]:
+    """Significance perception and gated daily/semantic memory slices."""
+    out: list[dict[str, Any]] = []
     if include_significance_perception_slice:
         out.append(_system_message(bundle.significance_perception_md.strip()))
-    if experience_profile_injects_private_memory(context.context_mode):
-        if bundle.memory_daily_today_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_DAILY_GIST
-                    + bundle.memory_daily_today_md.strip()
-                )
+    if not experience_profile_injects_private_memory(context.context_mode):
+        return out
+    if bundle.memory_daily_today_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_DAILY_GIST
+                + bundle.memory_daily_today_md.strip()
             )
-        if bundle.memory_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
-                )
+        )
+    if bundle.memory_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
             )
+        )
+    return out
+
+
+def _persona_settled_user_turn_system_messages(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    include_significance_perception_slice: bool,
+) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    out.extend(_persona_settled_identity_and_relationship_slices(bundle))
+    out.extend(_persona_settled_world_and_user_slices(bundle))
+    out.extend(
+        _persona_settled_private_memory_slices(
+            bundle=bundle,
+            context=context,
+            include_significance_perception_slice=include_significance_perception_slice,
+        )
+    )
     return out
 
 

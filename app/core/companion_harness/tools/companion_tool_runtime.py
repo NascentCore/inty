@@ -756,36 +756,45 @@ async def _dispatch_read_web_page(
     return await run_read_web_page(store, url=raw_u, max_bullets=mb_opt)
 
 
-def _parse_generate_image_tool_arguments(
+def _parse_generate_image_prompt_argument(
     arguments: dict[str, Any],
-) -> tuple[str, str | None, int | None, int | None, str | None]:
-    """Normalize generate_image args; return (prompt, image_size, n_steps, n_img, error)."""
+) -> tuple[str, str | None]:
     prompt = arguments.get("prompt")
     if not isinstance(prompt, str):
-        return "", None, None, None, "ERROR: prompt must be a string"
+        return "", "ERROR: prompt must be a string"
     if not prompt.strip():
-        return "", None, None, None, "ERROR: prompt must be non-empty"
+        return "", "ERROR: prompt must be non-empty"
+    return prompt, None
+
+
+def _parse_generate_image_size_argument(
+    arguments: dict[str, Any],
+) -> tuple[str | None, str | None]:
     image_size = arguments.get("image_size")
     if image_size is not None and not isinstance(image_size, str):
-        return "", None, None, None, "ERROR: image_size must be a string or omitted"
+        return None, "ERROR: image_size must be a string or omitted"
     image_size_s = image_size.strip() if isinstance(image_size, str) else None
     if image_size_s == "":
         image_size_s = None
+    return image_size_s, None
+
+
+def _parse_generate_image_count_arguments(
+    arguments: dict[str, Any],
+) -> tuple[int | None, int | None, str | None]:
     n_steps, err = parse_optional_positive_int(
         arguments.get("num_inference_steps"),
         field_name="num_inference_steps",
     )
     if err:
-        return "", None, None, None, f"ERROR: {err}"
+        return None, None, f"ERROR: {err}"
     n_img, err2 = parse_optional_positive_int(
         arguments.get("num_images"), field_name="num_images"
     )
     if err2:
-        return "", None, None, None, f"ERROR: {err2}"
+        return None, None, f"ERROR: {err2}"
     if n_img is not None and n_img > MAX_NUM_IMAGES_PER_CALL:
         return (
-            "",
-            None,
             None,
             None,
             (
@@ -793,6 +802,22 @@ def _parse_generate_image_tool_arguments(
                 f"{MAX_NUM_IMAGES_PER_CALL} per generate_image call"
             ),
         )
+    return n_steps, n_img, None
+
+
+def _parse_generate_image_tool_arguments(
+    arguments: dict[str, Any],
+) -> tuple[str, str | None, int | None, int | None, str | None]:
+    """Normalize generate_image args; return (prompt, image_size, n_steps, n_img, error)."""
+    prompt, prompt_err = _parse_generate_image_prompt_argument(arguments)
+    if prompt_err is not None:
+        return "", None, None, None, prompt_err
+    image_size_s, size_err = _parse_generate_image_size_argument(arguments)
+    if size_err is not None:
+        return "", None, None, None, size_err
+    n_steps, n_img, count_err = _parse_generate_image_count_arguments(arguments)
+    if count_err is not None:
+        return "", None, None, None, count_err
     return prompt, image_size_s, n_steps, n_img, None
 
 

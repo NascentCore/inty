@@ -223,6 +223,42 @@ class CompanionManager:
     def _session_key(user_id: str, companion_id: str, chat_id: str) -> str:
         return f"{user_id}:{companion_id}:{chat_id}"
 
+    def _create_companion_session_for_key(
+        self,
+        *,
+        key: str,
+        user_id: str,
+        companion_id: str,
+        chat_id: str,
+    ) -> CompanionSession:
+        """Materialize MemoryStore and session; caller must hold ``_lock``."""
+        scope = CompanionScope(user_id, companion_id, chat_id)
+        memory_pg_dsn = (self._config.memory_pg_dsn or "").strip()
+        if not memory_pg_dsn:
+            raise ValueError(MEMORY_STORE_REGISTRY_REQUIRES_DSN)
+        store = _materialize_companion_session_store(
+            scope,
+            memory_pg_dsn=memory_pg_dsn,
+            user_id=user_id,
+            companion_id=companion_id,
+            chat_id=chat_id,
+        )
+        session = CompanionSession(
+            scope=scope,
+            store=store,
+            llm_client=self._llm_client,
+            config=self._config,
+        )
+        self._sessions[key] = session
+        logger.info(
+            "companion_manager session_created user={} companion={} chat={} scope={}",
+            user_id,
+            companion_id,
+            chat_id,
+            scope.registry_key(),
+        )
+        return session
+
     def get_or_create_session(
         self,
         user_id: str,
@@ -234,34 +270,12 @@ class CompanionManager:
             existing = self._sessions.get(key)
             if existing is not None:
                 return existing
-
-            scope = CompanionScope(user_id, companion_id, chat_id)
-            memory_pg_dsn = (self._config.memory_pg_dsn or "").strip()
-            if not memory_pg_dsn:
-                raise ValueError(MEMORY_STORE_REGISTRY_REQUIRES_DSN)
-            store = _materialize_companion_session_store(
-                scope,
-                memory_pg_dsn=memory_pg_dsn,
+            return self._create_companion_session_for_key(
+                key=key,
                 user_id=user_id,
                 companion_id=companion_id,
                 chat_id=chat_id,
             )
-
-            session = CompanionSession(
-                scope=scope,
-                store=store,
-                llm_client=self._llm_client,
-                config=self._config,
-            )
-            self._sessions[key] = session
-            logger.info(
-                "companion_manager session_created user={} companion={} chat={} scope={}",
-                user_id,
-                companion_id,
-                chat_id,
-                scope.registry_key(),
-            )
-            return session
 
     def _langsmith_parent_run_enabled(self, session: CompanionSession) -> bool:
         override = session.config.langsmith_companion_parent_run_enabled
