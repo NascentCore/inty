@@ -9,15 +9,15 @@ from app.core.companion_harness.companion.models import (
     CompanionTurnTrack,
     ContextMeta,
 )
-from app.core.companion_harness.prompt_builder import PromptBuilder
-from app.core.companion_harness.companion.turn_pipeline import (
-    resolve_turn_runtime_flags,
-)
-from app.core.companion_harness.prompting.bundle import PromptBundle
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
 )
+from app.core.companion_harness.companion.turn_pipeline import (
+    resolve_turn_runtime_flags,
+)
+from app.core.companion_harness.prompt_builder import PromptBuilder
+from app.core.companion_harness.prompting.bundle import PromptBundle
 from app.schemas.implicit_signals import ImplicitSignalBundle
 
 

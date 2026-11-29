@@ -9,17 +9,17 @@ from app.core.companion_harness.companion.inner_tick_kind import (
     inner_tick_spec,
 )
 from app.core.companion_harness.companion.models import (
+    MONOLOG_INNER_TICK_CHAT_HISTORY_USER_MARKER,
     CompanionTurnTrack,
     InnerTickActivity,
     InnerTickThrottleKind,
-    MONOLOG_INNER_TICK_CHAT_HISTORY_USER_MARKER,
+)
+from app.core.companion_harness.companion.proactive_chat import (
+    PROACTIVE_CHAT_TRANSCRIPT_USER_MARKER,
 )
 from app.core.companion_harness.prompting.system_messages import (
     build_system_messages_for_inner_tick_autonomy,
     build_system_messages_for_inner_tick_monolog,
-)
-from app.core.companion_harness.companion.proactive_chat import (
-    PROACTIVE_CHAT_TRANSCRIPT_USER_MARKER,
 )
 
 _INNER_TICK_TRACKS = (
