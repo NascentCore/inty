@@ -105,6 +105,51 @@ from app.core.companion_harness.tools.companion_tool_runtime import (
 )
 
 
+def _settled_inner_tick_chat_core_system_stack(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    tick_proactive: bool,
+) -> list[dict[str, Any]]:
+    """Doctrine→auxiliary→capability→persona→output for settled inner-tick chat-only legs."""
+    out: list[dict[str, Any]] = []
+    out.extend(_doctrine_system_messages())
+    out.extend(_auxiliary_system_messages())
+    out.extend(
+        _capability_system_messages(
+            bundle=bundle,
+            tools_on=False,
+            chat_branch_no_tool_api=False,
+            tool_side_compact=False,
+            inner_tick_turn=True,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _persona_system_messages(
+            bundle=bundle,
+            context=context,
+            inner_tick_turn=True,
+            skip_memory_blocks=False,
+            include_significance_perception_slice=False,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _output_system_messages(
+            inner_tick_turn=True,
+            tick_proactive=tick_proactive,
+            tools_on=False,
+            tool_side_compact=False,
+            async_foreground_chat_stack=False,
+            interactive_bootstrap_active=False,
+            include_significance_perception_slice=False,
+            chat_branch_no_tool_api=False,
+        )
+    )
+    return out
+
+
 class PromptMessageRole(StrEnum):
     """Speaker role for one line in a typed prompt plan."""
 
@@ -513,42 +558,11 @@ class PromptBuilder:
     def _settled_inner_tick_chat_core_system_dicts(
         self,
     ) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        out.extend(_doctrine_system_messages())
-        out.extend(_auxiliary_system_messages())
-        out.extend(
-            _capability_system_messages(
-                bundle=self.bundle,
-                tools_on=False,
-                chat_branch_no_tool_api=False,
-                tool_side_compact=False,
-                inner_tick_turn=True,
-                interactive_bootstrap_active=False,
-            )
+        return _settled_inner_tick_chat_core_system_stack(
+            bundle=self.bundle,
+            context=self.context,
+            tick_proactive=True,
         )
-        out.extend(
-            _persona_system_messages(
-                bundle=self.bundle,
-                context=self.context,
-                inner_tick_turn=True,
-                skip_memory_blocks=False,
-                include_significance_perception_slice=False,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _output_system_messages(
-                inner_tick_turn=True,
-                tick_proactive=True,
-                tools_on=False,
-                tool_side_compact=False,
-                async_foreground_chat_stack=False,
-                interactive_bootstrap_active=False,
-                include_significance_perception_slice=False,
-                chat_branch_no_tool_api=False,
-            )
-        )
-        return out
 
     def _bootstrap_inner_tick_chat_core_system_dicts(
         self,
