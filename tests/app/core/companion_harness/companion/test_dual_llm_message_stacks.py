@@ -4,34 +4,34 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.core.companion_harness.companion.prompt_stack import (
-    append_runtime_output_format_system_message,
-)
-from app.core.companion_harness.prompting.system_messages import (
-    build_system_messages_for_tool_track,
-)
-from app.core.companion_harness.prompting.tracks import (
-    build_settled_user_turn_dual_chat_leg_system_messages,
-)
 from app.core.companion_harness.companion.dual_llm_message_stacks import (
     dual_llm_system_message_variants,
     replace_leading_system_messages_multi,
 )
-from app.core.companion_harness.loop.runtime_system_clauses import (
-    append_configured_fixed_reply_language_system_messages,
-    fixed_reply_language_clause,
-)
 from app.core.companion_harness.companion.models import (
     ContextMeta,
     InnerTickActivity,
+)
+from app.core.companion_harness.companion.prompt_stack import (
+    append_runtime_output_format_system_message,
 )
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
+from app.core.companion_harness.loop.runtime_system_clauses import (
+    append_configured_fixed_reply_language_system_messages,
+    fixed_reply_language_clause,
+)
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.prompting.bundle import PromptBundle
+from app.core.companion_harness.prompting.system_messages import (
+    build_system_messages_for_tool_track,
+)
+from app.core.companion_harness.prompting.tracks import (
+    build_settled_user_turn_dual_chat_leg_system_messages,
+)
 
 
 def _bundle() -> PromptBundle:

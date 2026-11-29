@@ -709,6 +709,6 @@ Open PRs checked: #4148 (`cursor/agent-maintenance-tasks-nov28-641`), #4145, #41
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-nov29-644`)
 
-- [ ] **HYGIENE-2026-644** `companion/test_dual_llm_message_stacks.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-645** `companion/test_implicit_signal_messages.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-646** `companion/test_inner_tick_kind.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-644** `companion/test_dual_llm_message_stacks.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
+- [x] **HYGIENE-2026-645** `companion/test_implicit_signal_messages.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
+- [x] **HYGIENE-2026-646** `companion/test_inner_tick_kind.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
