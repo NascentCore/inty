@@ -5,17 +5,17 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from app.core.companion_harness.memory.memory_store import MemoryStore
-from app.core.companion_harness.memory.memory_store_path_constants import (
-    CONTEXT_JSON_REL,
-    TRANSCRIPT_JSONL_REL,
-)
-from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.inner_tick_schedule import (
     InnerTickScheduleOverrides,
     inner_tick_enabled_from_env,
     next_inner_tick_wait_seconds,
     transcript_tail_message_uuid,
+)
+from app.core.companion_harness.companion.scope import CompanionScope
+from app.core.companion_harness.memory.memory_store import MemoryStore
+from app.core.companion_harness.memory.memory_store_path_constants import (
+    CONTEXT_JSON_REL,
+    TRANSCRIPT_JSONL_REL,
 )
 
 
