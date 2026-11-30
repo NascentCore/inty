@@ -700,3 +700,39 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-11-28 scan (cron)
+
+Source: open PR overlap check (#4145 `tools/` I001 batch — no overlap); ruff I001 on harness production `tools/tool_background.py` and companion-harness tests not claimed by open maintenance PRs.
+
+Open PRs checked: #4145 (`cursor/agent-maintenance-tasks-nov27-638`), #4142 (`turn.py` / `turn_pipeline.py` / `system_messages.py`), #4140, #4138, #4131, #4133 — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-nov28-641`)
+
+- [x] **HYGIENE-2026-641** `tools/tool_background.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
+- [x] **HYGIENE-2026-642** `agent_channel/test_channel_traits_sms.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
+- [x] **HYGIENE-2026-643** `companion/test_companion_llm_client.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov28-641` / pull/4148.
+
+## 2026-11-29 scan (cron)
+
+Source: open PR overlap check (#4148 claimed tests — no overlap); ruff I001 on companion harness test modules.
+
+Open PRs checked: #4148 (`cursor/agent-maintenance-tasks-nov28-641`), #4145, #4142 — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-nov29-644`)
+
+- [x] **HYGIENE-2026-644** `companion/test_dual_llm_message_stacks.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
+- [x] **HYGIENE-2026-645** `companion/test_implicit_signal_messages.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
+- [x] **HYGIENE-2026-646** `companion/test_inner_tick_kind.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov29-644` / pull/4151.
+
+## 2026-11-30 scan (cron)
+
+Source: open PR overlap check (#4148–#4151 companion test I001 batches, #4153 #3835 decomposition — no overlap); ruff I001 on companion harness tests not yet claimed.
+
+Open PRs checked: #4148 (`cursor/agent-maintenance-tasks-nov28-641`), #4151 (`cursor/agent-maintenance-tasks-nov29-644`), #4153 (`cursor/large-functions-decomposition-f985`), #4142, #4145 — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-nov30-647`)
+
+- [ ] **HYGIENE-2026-647** `companion/test_dual_llm_foreground_chat.py`: ruff I001 import sort.
+- [ ] **HYGIENE-2026-648** `companion/test_inner_tick_schedule.py`: ruff I001 import sort.
+- [ ] **HYGIENE-2026-649** `companion/test_llm_runtime_events.py`: ruff I001 import sort.
