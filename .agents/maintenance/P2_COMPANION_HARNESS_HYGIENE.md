@@ -733,6 +733,6 @@ Open PRs checked: #4148 (`cursor/agent-maintenance-tasks-nov28-641`), #4151 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-nov30-647`)
 
-- [ ] **HYGIENE-2026-647** `companion/test_dual_llm_foreground_chat.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-648** `companion/test_inner_tick_schedule.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-649** `companion/test_llm_runtime_events.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-647** `companion/test_dual_llm_foreground_chat.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov30-647` / pull/4154.
+- [x] **HYGIENE-2026-648** `companion/test_inner_tick_schedule.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov30-647` / pull/4154.
+- [x] **HYGIENE-2026-649** `companion/test_llm_runtime_events.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-nov30-647` / pull/4154.

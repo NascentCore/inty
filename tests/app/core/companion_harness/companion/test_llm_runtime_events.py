@@ -12,7 +12,6 @@ from app.core.companion_harness.companion.llm_runtime_events import (
     companion_llm_runtime_event_bind_ctx,
     record_llm_inference_failure,
 )
-from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.companion.runtime_events import (
     read_runtime_events,
 )
@@ -20,6 +19,7 @@ from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.llm.chat_completions import (
     create_chat_completion_sync,
 )
+from app.core.companion_harness.memory.memory_store import MemoryStore
 
 
 def test_record_llm_inference_failure_skips_without_bind(tmp_path) -> None:

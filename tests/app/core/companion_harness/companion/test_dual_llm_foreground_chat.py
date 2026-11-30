@@ -10,20 +10,20 @@ from typing import Any
 import pytest
 
 from app.core.companion_harness.companion.dual_llm_foreground_chat import (
-    build_chat_track_handoff_assistant_message,
     DualLlmForegroundChatInput,
+    build_chat_track_handoff_assistant_message,
     run_dual_llm_foreground_chat,
 )
 from app.core.companion_harness.companion.langsmith_turn_slice import (
     CompanionTurnLangsmithSlice,
 )
-from app.core.llms.client import (
-    CompanionLLMConfig,
-    LLM_SCENE_CHAT,
-)
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
+)
+from app.core.llms.client import (
+    LLM_SCENE_CHAT,
+    CompanionLLMConfig,
 )
 from app.utils.models_catalog import resolve_chat_text_model
 
