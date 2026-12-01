@@ -40,6 +40,7 @@ from app.core.companion_harness.llm.langsmith_invocation_extra import (
 from app.core.companion_harness.llm.ports import ChatCompletionsSyncPort
 from app.core.companion_harness.tools.openai_tool_turn_scan import (
     iter_tool_results_with_resolved_names,
+    tool_call_names_from_turn_messages,
 )
 from app.core.companion_harness.tools.runtime import (
     insert_openai_system_message,
@@ -154,26 +155,6 @@ def _local_paths_from_tool_messages(
                 seen.add(p)
                 out.append(p)
     return out
-
-
-def _extract_tool_call_names(messages: list[dict[str, Any]]) -> list[str]:
-    """Collect tool function names from assistant tool_call messages in order."""
-    names: list[str] = []
-    for m in messages:
-        if m.get("role") != "assistant":
-            continue
-        for tc in m.get("tool_calls") or []:
-            if not isinstance(tc, dict):
-                continue
-            fn = tc.get("function")
-            if not isinstance(fn, dict):
-                continue
-            raw = fn.get("name")
-            if isinstance(raw, str):
-                n = raw.strip()
-                if n:
-                    names.append(n)
-    return names
 
 
 def build_tool_background_transcript_body(
@@ -947,7 +928,7 @@ def _tool_bg_loop_artifact_summary(
     loop_result: Any,
     appended_turn_msgs: list[dict[str, Any]],
 ) -> _ToolBgLoopArtifactSummary:
-    tool_call_names = _extract_tool_call_names(appended_turn_msgs)
+    tool_call_names = tool_call_names_from_turn_messages(appended_turn_msgs)
     image_paths = _local_paths_from_tool_messages(loop_result.messages)
     generation_deliver = _generation_tool_execution_deliver(
         appended_turn_msgs,

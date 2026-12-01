@@ -91,12 +91,10 @@ def parse_module_ast(relative_path: str) -> ast.Module:
     return ast.parse(source, filename=relative_path)
 
 
-def module_source_contains_forbidden_import(
-    relative_path: str,
-    *,
+def _forbidden_plain_import_hits(
+    tree: ast.Module,
     forbidden_substrings: frozenset[str],
 ) -> list[str]:
-    tree = parse_module_ast(relative_path)
     hits: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Import):
@@ -105,6 +103,14 @@ def module_source_contains_forbidden_import(
             for sub in forbidden_substrings:
                 if sub in alias.name:
                     hits.append(f"import {alias.name}")
+    return hits
+
+
+def _forbidden_import_from_hits(
+    tree: ast.Module,
+    forbidden_substrings: frozenset[str],
+) -> list[str]:
+    hits: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue
@@ -113,6 +119,18 @@ def module_source_contains_forbidden_import(
             if sub in mod:
                 hits.append(f"from {mod} import ...")
     return hits
+
+
+def module_source_contains_forbidden_import(
+    relative_path: str,
+    *,
+    forbidden_substrings: frozenset[str],
+) -> list[str]:
+    tree = parse_module_ast(relative_path)
+    return [
+        *_forbidden_plain_import_hits(tree, forbidden_substrings),
+        *_forbidden_import_from_hits(tree, forbidden_substrings),
+    ]
 
 
 def module_calls_named(relative_path: str, name: str) -> bool:

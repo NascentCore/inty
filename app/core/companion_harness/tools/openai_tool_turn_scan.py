@@ -6,6 +6,33 @@ from collections.abc import Iterator
 from typing import Any
 
 
+def tool_call_names_from_assistant_message(message: dict[str, Any]) -> list[str]:
+    """Function names from ``tool_calls`` on one assistant message, in call order."""
+    names: list[str] = []
+    for tool_call in message.get("tool_calls") or []:
+        if not isinstance(tool_call, dict):
+            continue
+        function = tool_call.get("function")
+        if not isinstance(function, dict):
+            continue
+        raw_name = function.get("name")
+        if isinstance(raw_name, str):
+            name = raw_name.strip()
+            if name:
+                names.append(name)
+    return names
+
+
+def tool_call_names_from_turn_messages(messages: list[dict[str, Any]]) -> list[str]:
+    """Collect tool function names from assistant tool_call rows in message order."""
+    names: list[str] = []
+    for message in messages:
+        if message.get("role") != "assistant":
+            continue
+        names.extend(tool_call_names_from_assistant_message(message))
+    return names
+
+
 def tool_call_names_by_id_from_assistant_message(
     message: dict[str, Any],
 ) -> dict[str, str]:

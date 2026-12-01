@@ -131,6 +131,23 @@ def _read_all_updates(store: MemoryStore) -> list[LivingSphereUpdate]:
     return out
 
 
+def _living_sphere_pending_rows_after_curator_cursor(
+    rows: list[LivingSphereUpdate],
+    *,
+    curated_through_update_id: str,
+) -> tuple[list[LivingSphereUpdate], bool]:
+    """Slice of jsonl rows after ``curated_through_update_id`` when that id exists in ``rows``."""
+    pending: list[LivingSphereUpdate] = []
+    found = False
+    for row in rows:
+        if not found:
+            if row.update_id == curated_through_update_id:
+                found = True
+            continue
+        pending.append(row)
+    return pending, found
+
+
 def _pending_updates_after_cursor(
     rows: list[LivingSphereUpdate],
     *,
@@ -150,14 +167,10 @@ def _pending_updates_after_cursor(
         return [], False
     if not curated_through_update_id:
         return rows, False
-    pending: list[LivingSphereUpdate] = []
-    found = False
-    for row in rows:
-        if not found:
-            if row.update_id == curated_through_update_id:
-                found = True
-            continue
-        pending.append(row)
+    pending, found = _living_sphere_pending_rows_after_curator_cursor(
+        rows,
+        curated_through_update_id=curated_through_update_id,
+    )
     if not found:
         return rows, True
     return pending, False
