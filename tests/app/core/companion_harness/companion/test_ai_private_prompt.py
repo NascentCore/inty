@@ -9,11 +9,11 @@ from app.core.companion_harness.companion.ai_private_prompt import (
     load_ai_private_thoughts,
     mark_ai_private_surfaced,
 )
+from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     AI_PRIVATE_JSONL_REL,
 )
-from app.core.companion_harness.companion.scope import CompanionScope
 
 
 def test_get_ai_private_jsonl_extracts_text_field(tmp_path: Path) -> None:

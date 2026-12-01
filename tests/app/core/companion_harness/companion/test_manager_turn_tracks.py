@@ -7,7 +7,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.core.llms.client import CompanionLLMConfig, LlmClient
 from app.core.companion_harness.companion.manager import (
     CompanionConfig,
     CompanionManager,
@@ -17,6 +16,7 @@ from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
 )
+from app.core.llms.client import CompanionLLMConfig, LlmClient
 from app.schemas.implicit_signals import ImplicitSignalBundle
 
 

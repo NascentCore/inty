@@ -17,15 +17,10 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 
 import pytest
 
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
-)
-from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.agentic_companion.output_queue import (
     clear_output_queues_for_tests,
     get_output_queue_for_scope,
@@ -36,14 +31,19 @@ from app.core.agentic_companion.types import (
     QueueStatus,
     UserMessageBatch,
 )
+from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.companion_harness.companion.ai_private_prompt import (
     load_ai_private_thoughts,
 )
-from app.core.companion_harness.companion.models import InnerTickActivity
 from app.core.companion_harness.companion.manager import (
     CompanionConfig,
     CompanionManager,
     CompanionSession,
+)
+from app.core.companion_harness.companion.models import InnerTickActivity
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
 )
 from app.core.companion_harness.loop.config import (
     BatchUserMessagesLlmCallMode,
@@ -52,29 +52,22 @@ from app.core.companion_harness.loop.config import (
 from app.core.companion_harness.memory.memory_registry import (
     shutdown_all_memory_stores,
 )
+from app.core.companion_harness.memory.memory_store_path_constants import (
+    CONTEXT_JSON_REL,
+    LIFE_CURRENTS_MD_REL,
+)
 from app.core.companion_harness.tools.tool_background import (
     TOOL_RESULTS_TRANSCRIPT_MARKER,
 )
+from app.core.config import global_config_loaded_from_config_yaml
 from app.external_services.fakes.openai import (
     FakeCompletionStep,
     FakeOpenAI,
     fake_step_proactive_chat_envelope,
     fake_step_text,
 )
-from app.core.config import global_config_loaded_from_config_yaml
-from tests.app.core.companion_harness.companion_memory_registry_dsn import (
-    companion_memory_registry_dsn,
-)
-from tests.app.services.agentic_channel.companion_test_fixtures import (
-    create_guest_scope_for_test,
-    delete_guest_scope_for_test,
-)
 from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
     mark_interactive_bootstrap_completed,
-)
-from app.core.companion_harness.memory.memory_store_path_constants import (
-    CONTEXT_JSON_REL,
-    LIFE_CURRENTS_MD_REL,
 )
 from tests.app.core.companion_harness.companion.companion_scripted_llm import (
     SettledUserChatScriptScenario,
@@ -89,6 +82,13 @@ from tests.app.core.companion_harness.companion.companion_scripted_llm import (
     scripted_transcript_rows,
     seed_settled_scope_for_inner_tick,
     with_scripted_user_turn_llm_loop_mode,
+)
+from tests.app.core.companion_harness.companion_memory_registry_dsn import (
+    companion_memory_registry_dsn,
+)
+from tests.app.services.agentic_channel.companion_test_fixtures import (
+    create_guest_scope_for_test,
+    delete_guest_scope_for_test,
 )
 
 
