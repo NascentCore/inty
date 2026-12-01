@@ -163,23 +163,12 @@ def companion_system_messages_for_track(
     track: CompanionTurnTrack,
     runtime_context: TurnRuntimeContext,
 ) -> list[dict[str, Any]]:
-    """Pick the scenario wrapper from ``CompanionTurnTrack`` (see ``system_messages`` docstring)."""
+    """System prefix for tool-capable tracks routed through ``companion_turn_tools_and_system_messages``.
+
+    Chat-only tracks (greeting, proactive, scheduled) and bootstrap user chat are
+    assembled in ``turn_pipeline`` via ``TrackPromptComposer`` / ``PromptBuilder``.
+    """
     match track:
-        case CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING:
-            raise RuntimeError(
-                "IMPLICIT_SIGN_ON_GREETING system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT:
-            raise RuntimeError(
-                "INNER_TICK_PROACTIVE_CHAT system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_SCHEDULED:
-            raise RuntimeError(
-                "INNER_TICK_SCHEDULED system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
         case (
             CompanionTurnTrack.INNER_TICK_MONOLOG
             | CompanionTurnTrack.INNER_TICK_AUTONOMY
@@ -190,15 +179,15 @@ def companion_system_messages_for_track(
                 context=context,
                 store=store,
             )
-        case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
-            raise RuntimeError(
-                "USER_CHAT_BOOTSTRAP system messages must be composed via "
-                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
-            )
         case CompanionTurnTrack.USER_CHAT:
             out = build_settled_user_turn_dual_chat_leg_system_messages(
                 bundle,
                 context,
+            )
+        case _ as unexpected:
+            raise AssertionError(
+                "companion_system_messages_for_track unsupported track="
+                f"{unexpected!r}"
             )
     # TODO(#3453): Migrate monolog/autonomy to TrackPromptComposer once slice builders land.
     out = append_runtime_output_format_system_message(

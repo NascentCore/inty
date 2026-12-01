@@ -444,7 +444,7 @@ def test_implicit_sign_on_system_messages_omit_reply_language_when_config_unset(
 
 
 def test_companion_system_messages_for_track_greeting_raises() -> None:
-    with pytest.raises(RuntimeError, match="TrackPromptComposer"):
+    with pytest.raises(AssertionError, match="unsupported track"):
         companion_system_messages_for_track(
             store=None,  # type: ignore[arg-type]
             bundle=PromptBundle(
