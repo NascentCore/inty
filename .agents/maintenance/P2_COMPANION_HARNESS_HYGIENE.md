@@ -700,3 +700,15 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-01 scan (cron)
+
+Source: open PR overlap check (#4154 `companion/test_*` I001 batch #647–649, #4151 #644–646, #4148 #641–643 — no overlap); ruff I001 on companion harness tests not yet claimed.
+
+Open PRs checked: #4154 (`cursor/agent-maintenance-tasks-nov30-647`), #4151 (`cursor/agent-maintenance-tasks-nov29-644`), #4148 (`cursor/agent-maintenance-tasks-nov28-641`), #4142, #4145 — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec01-650`)
+
+- [ ] **HYGIENE-2026-650** `companion/test_ai_private_prompt.py`: ruff I001 import sort. Claimed `cursor/agent-maintenance-tasks-dec01-650`.
+- [ ] **HYGIENE-2026-651** `companion/test_harness_orchestration_scripted_llm.py`: ruff I001 import sort. Claimed `cursor/agent-maintenance-tasks-dec01-650`.
+- [ ] **HYGIENE-2026-652** `companion/test_manager_turn_tracks.py`: ruff I001 import sort. Claimed `cursor/agent-maintenance-tasks-dec01-650`.
