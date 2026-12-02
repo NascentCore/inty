@@ -70,6 +70,30 @@ def _capability_settled_dual_chat_leg_system_messages() -> list[dict[str, Any]]:
     return []
 
 
+def _persona_private_memory_system_messages(
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> list[dict[str, Any]]:
+    """Daily gist + semantic MEMORY slices when experience profile injects private memory."""
+    if not experience_profile_injects_private_memory(context.context_mode):
+        return []
+    out: list[dict[str, Any]] = []
+    if bundle.memory_daily_today_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_DAILY_GIST
+                + bundle.memory_daily_today_md.strip()
+            )
+        )
+    if bundle.memory_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
+            )
+        )
+    return out
+
+
 def _persona_settled_user_turn_system_messages(
     *,
     bundle: PromptBundle,
@@ -95,20 +119,7 @@ def _persona_settled_user_turn_system_messages(
     out.append(_system_message(bundle.user_md.strip()))
     if include_significance_perception_slice:
         out.append(_system_message(bundle.significance_perception_md.strip()))
-    if experience_profile_injects_private_memory(context.context_mode):
-        if bundle.memory_daily_today_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_DAILY_GIST
-                    + bundle.memory_daily_today_md.strip()
-                )
-            )
-        if bundle.memory_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
-                )
-            )
+    out.extend(_persona_private_memory_system_messages(bundle, context))
     return out
 
 
@@ -148,20 +159,7 @@ def _persona_bootstrap_user_turn_system_messages(
         out.append(_system_message(bundle.living_sphere_md.strip()))
     out.append(_system_message(_living_sphere_persistence_clause()))
     out.append(_system_message(bundle.user_md.strip()))
-    if experience_profile_injects_private_memory(context.context_mode):
-        if bundle.memory_daily_today_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_DAILY_GIST
-                    + bundle.memory_daily_today_md.strip()
-                )
-            )
-        if bundle.memory_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
-                )
-            )
+    out.extend(_persona_private_memory_system_messages(bundle, context))
     out.append(_system_message(load_bootstrap_spec_text()))
     out.append(_system_message(build_bootstrap_tool_call_section()))
     for block in build_interactive_bootstrap_template_reference_parts():
