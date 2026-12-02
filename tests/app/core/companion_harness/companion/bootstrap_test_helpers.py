@@ -9,7 +9,6 @@ import uuid
 from dataclasses import replace
 from typing import Any
 
-from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.agentic_companion.output_queue import (
     OutputQueue,
     OutputQueueAppendInput,
@@ -17,6 +16,7 @@ from app.core.agentic_companion.output_queue import (
     clear_output_queues_for_tests,
 )
 from app.core.agentic_companion.types import UserMessageBatch
+from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
