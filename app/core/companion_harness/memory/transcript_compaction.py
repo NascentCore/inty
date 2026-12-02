@@ -665,6 +665,33 @@ def _semantic_memory_item_reinforced(
     )
 
 
+def _merge_episode_salient_facts_into_index(
+    *,
+    by_key: dict[str, SemanticMemoryItem],
+    episode: MemoryEpisode,
+    turn: int,
+) -> None:
+    """Upsert one episode's salient facts into the semantic-memory key index."""
+    for fact in episode.salient_facts:
+        key = _semantic_key(fact)
+        current = by_key.get(key)
+        if current is None:
+            by_key[key] = _semantic_memory_item_from_new_fact(
+                key=key,
+                fact=fact,
+                episode=episode,
+                turn=turn,
+            )
+            continue
+        by_key[key] = _semantic_memory_item_reinforced(
+            key=key,
+            fact=fact,
+            episode=episode,
+            current=current,
+            turn=turn,
+        )
+
+
 def _merge_semantic_memory(
     *,
     existing: list[SemanticMemoryItem],
@@ -676,24 +703,11 @@ def _merge_semantic_memory(
         item.key: item for item in existing
     }
     for episode in new_episodes:
-        for fact in episode.salient_facts:
-            key = _semantic_key(fact)
-            current = by_key.get(key)
-            if current is None:
-                by_key[key] = _semantic_memory_item_from_new_fact(
-                    key=key,
-                    fact=fact,
-                    episode=episode,
-                    turn=turn,
-                )
-                continue
-            by_key[key] = _semantic_memory_item_reinforced(
-                key=key,
-                fact=fact,
-                episode=episode,
-                current=current,
-                turn=turn,
-            )
+        _merge_episode_salient_facts_into_index(
+            by_key=by_key,
+            episode=episode,
+            turn=turn,
+        )
     merged = sorted(
         by_key.values(),
         key=lambda item: (item.confidence, item.updated_turn),

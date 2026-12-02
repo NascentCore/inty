@@ -153,14 +153,8 @@ def companion_tools_for_turn(
     return tools_for_turn
 
 
-def _companion_system_messages_core_for_track(
-    *,
-    store: MemoryStore,
-    bundle: PromptBundle,
-    context: ContextMeta,
-    track: CompanionTurnTrack,
-) -> list[dict[str, Any]]:
-    """Track-specific system stack before runtime channel clauses."""
+def _assert_companion_system_messages_via_turn_pipeline(track: CompanionTurnTrack) -> None:
+    """Fail fast when a track must use TrackPromptComposer / PromptBuilder, not prompt_stack."""
     match track:
         case CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING:
             raise RuntimeError(
@@ -177,6 +171,25 @@ def _companion_system_messages_core_for_track(
                 "INNER_TICK_SCHEDULED system messages must be composed via "
                 "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
             )
+        case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
+            raise RuntimeError(
+                "USER_CHAT_BOOTSTRAP system messages must be composed via "
+                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
+            )
+        case _:
+            return
+
+
+def _companion_system_messages_core_for_track(
+    *,
+    store: MemoryStore,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    track: CompanionTurnTrack,
+) -> list[dict[str, Any]]:
+    """Track-specific system stack before runtime channel clauses."""
+    _assert_companion_system_messages_via_turn_pipeline(track)
+    match track:
         case (
             CompanionTurnTrack.INNER_TICK_MONOLOG
             | CompanionTurnTrack.INNER_TICK_AUTONOMY
@@ -187,15 +200,14 @@ def _companion_system_messages_core_for_track(
                 context=context,
                 store=store,
             )
-        case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
-            raise RuntimeError(
-                "USER_CHAT_BOOTSTRAP system messages must be composed via "
-                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
-            )
         case CompanionTurnTrack.USER_CHAT:
             return build_settled_user_turn_dual_chat_leg_system_messages(
                 bundle,
                 context,
+            )
+        case _ as unexpected:
+            raise AssertionError(
+                f"unexpected CompanionTurnTrack for system messages core: {unexpected!r}"
             )
 
 
