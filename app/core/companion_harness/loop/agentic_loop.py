@@ -442,7 +442,6 @@ async def _run_prompt_plan_tool_loop(
         langsmith_run_id=langsmith_llm_run_acc,
         skip_final_transcript_assistant_row=skip_final_transcript_assistant_row,
         last_interim_assistant_msg_uuid=last_interim_assistant_msg_uuid,
-        loop_persisted_user_transcript=True,
     )
 
 
@@ -584,7 +583,6 @@ async def _run_chat_only_prompt_plan(
         langsmith_run_id=langsmith_llm_run_acc,
         skip_final_transcript_assistant_row=skip_final_transcript_assistant_row,
         last_interim_assistant_msg_uuid=None,
-        loop_persisted_user_transcript=False,
         significance_meta=significance_meta,
         turn_recall=turn_recall,
     )
@@ -615,12 +613,12 @@ class AgenticLoop:
         *,
         store: MemoryStore,
         llm_client: AsyncLlmClient,
-        legacy_llm_client: LlmClient,
+        sync_llm_client: LlmClient,
     ) -> None:
         """Bind stable agent dependencies used across loop runs."""
         self.store = store
         self.llm_client = llm_client
-        self.legacy_llm_client = legacy_llm_client
+        self.sync_llm_client = sync_llm_client
 
     async def run_single_llm_turn(
         self, *, context: AgenticLoopContext
@@ -696,7 +694,7 @@ class AgenticLoop:
             store=self.store,
             image_asset_baseline=len(list_image_asset_records(self.store)),
         )
-        llm_client = self.legacy_llm_client
+        llm_client = self.sync_llm_client
         execution = context.execution
         chat_msgs = list(context.dual_llm_chat_msgs)
         tool_msgs = list(context.dual_llm_tool_msgs)
