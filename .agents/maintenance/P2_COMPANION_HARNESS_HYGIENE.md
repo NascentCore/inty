@@ -709,6 +709,6 @@ Open PRs checked: #4157 (`cursor/agent-maintenance-tasks-dec01-650`), #4154 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec02-653`)
 
-- [ ] **HYGIENE-2026-653** `companion/dreaming_observability.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-654** `companion/dual_llm_foreground_chat.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-655** `companion/bootstrap_test_helpers.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-653** `companion/dreaming_observability.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec02-653` / pull/4160.
+- [x] **HYGIENE-2026-654** `companion/dual_llm_foreground_chat.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec02-653` / pull/4160.
+- [x] **HYGIENE-2026-655** `companion/bootstrap_test_helpers.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec02-653` / pull/4160.
