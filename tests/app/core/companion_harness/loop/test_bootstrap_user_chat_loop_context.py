@@ -21,7 +21,6 @@ from app.core.companion_harness.prompt_builder import (
 from app.core.companion_harness.tools.companion_tool_definitions import (
     MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST_BOOTSTRAP,
 )
-
 from tests.app.core.companion_harness.loop.context_builder_test_support import (
     base_user_chat_loop_builder_kwargs,
     loop_execution_for_track,
