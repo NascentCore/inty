@@ -700,3 +700,14 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-03 scan (cron)
+
+Source: DESIGN.md-aligned stale symbol pass; ruff F401 (ws materialize); vulture `--min-confidence 80` clean; remove duplicate `LangsmithLlmSource` string aliases and models path re-exports (#3413).
+
+### Claimed (in progress — automation companion-harness-architecture)
+
+- [x] **HYGIENE-2026-182** Remove legacy `SOURCE_*` duplicates in `langsmith_invocation_extra.py`; callers use `LangsmithLlmSource` (#3460 observability).
+- [x] **HYGIENE-2026-183** #3413: drop `OUTPUT_FORMAT_IM_DM_MD` re-export from `models.py`; tests import `OUTPUT_FORMAT_IM_DM_MD_REL`.
+- [x] **HYGIENE-2026-184** #3413: drop `TRANSCRIPT_REL` alias in `companion_user_feedback.py`.
+- [x] **HYGIENE-2026-185** ruff F401: `ws_outbound_materialize.py`, `ws_turn_support.py` unused imports.
