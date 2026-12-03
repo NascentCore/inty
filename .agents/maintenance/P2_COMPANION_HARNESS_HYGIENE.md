@@ -721,6 +721,6 @@ Open PRs checked: #4160 (`cursor/agent-maintenance-tasks-dec02-653`), #4157 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec03-656`)
 
-- [ ] **HYGIENE-2026-656** `companion/test_proactive_chat_envelope.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-657** `loop/test_bootstrap_user_chat_loop_context.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-658** `memory/test_user_md_identity.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-656** `companion/test_proactive_chat_envelope.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
+- [x] **HYGIENE-2026-657** `loop/test_bootstrap_user_chat_loop_context.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
+- [x] **HYGIENE-2026-658** `memory/test_user_md_identity.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
