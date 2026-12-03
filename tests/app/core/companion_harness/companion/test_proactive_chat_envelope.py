@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 
+import pytest
+from pydantic import ValidationError
+
 from app.core.companion_harness.companion.proactive_chat_envelope import (
     PROACTIVE_CHAT_RESPONSE_FORMAT,
     ProactiveChatEnvelope,
@@ -12,8 +15,6 @@ from app.core.companion_harness.companion.proactive_chat_envelope import (
     parse_proactive_chat_envelope_json,
     split_proactive_chat_message,
 )
-import pytest
-from pydantic import ValidationError
 
 
 def test_proactive_envelope_output_to_user_true_requires_message() -> None:
