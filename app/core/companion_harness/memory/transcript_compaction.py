@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -541,22 +541,39 @@ def _build_episode_summary(
     return "empty segment"
 
 
+_SALIENT_FACT_REGEX_PATTERNS: Final[tuple[str, ...]] = (
+    r"\b(?:i am|i'm|my name is|i work as|i live in|i like|i love|i hate|i prefer|i need|i want)\b[^.?!\n]*",
+)
+
+
+def _salient_facts_from_regex_patterns(*, lowered_text: str) -> list[str]:
+    """Regex hits for first-person preference / identity clauses in user text."""
+    found: list[str] = []
+    for pattern in _SALIENT_FACT_REGEX_PATTERNS:
+        for match in re.finditer(pattern, lowered_text):
+            fact = match.group(0).strip(" ,.;:!?")
+            if len(fact) >= 8:
+                found.append(fact)
+    return found
+
+
+def _salient_facts_from_remember_sentences(*, text: str) -> list[str]:
+    """Sentences that explicitly ask the companion to remember something."""
+    found: list[str] = []
+    for sentence in _split_sentences(text):
+        normalized = sentence.lower()
+        if "remember" in normalized and len(sentence) >= 8:
+            found.append(sentence.strip())
+    return found
+
+
 def _extract_salient_facts(*, user_texts: list[str]) -> list[str]:
-    patterns = (
-        r"\b(?:i am|i'm|my name is|i work as|i live in|i like|i love|i hate|i prefer|i need|i want)\b[^.?!\n]*",
-    )
     found: list[str] = []
     for text in user_texts:
-        lowered = text.lower()
-        for pattern in patterns:
-            for match in re.finditer(pattern, lowered):
-                fact = match.group(0).strip(" ,.;:!?")
-                if len(fact) >= 8:
-                    found.append(fact)
-        for sentence in _split_sentences(text):
-            normalized = sentence.lower()
-            if "remember" in normalized and len(sentence) >= 8:
-                found.append(sentence.strip())
+        found.extend(
+            _salient_facts_from_regex_patterns(lowered_text=text.lower())
+        )
+        found.extend(_salient_facts_from_remember_sentences(text=text))
     return _dedupe_keep_order(found)
 
 
@@ -569,23 +586,30 @@ def _extract_emotional_tags(*, texts: list[str]) -> list[str]:
     return tags
 
 
+def _open_loop_from_user_sentence(*, sentence: str) -> str | None:
+    """One user sentence that looks like an unanswered request or question."""
+    trimmed = sentence.strip()
+    if not trimmed:
+        return None
+    lowered = trimmed.lower()
+    match lowered:
+        case _ if trimmed.endswith("?"):
+            return trimmed
+        case _ if "please" in lowered:
+            return trimmed
+        case _ if lowered.startswith("can you") or lowered.startswith("could you"):
+            return trimmed
+        case _:
+            return None
+
+
 def _extract_open_loops(*, user_texts: list[str]) -> list[str]:
     loops: list[str] = []
     for text in user_texts:
         for sentence in _split_sentences(text):
-            s = sentence.strip()
-            lowered = s.lower()
-            if not s:
-                continue
-            if s.endswith("?"):
-                loops.append(s)
-                continue
-            if (
-                "please" in lowered
-                or lowered.startswith("can you")
-                or lowered.startswith("could you")
-            ):
-                loops.append(s)
+            candidate = _open_loop_from_user_sentence(sentence=sentence)
+            if candidate is not None:
+                loops.append(candidate)
     return _dedupe_keep_order(loops)
 
 
