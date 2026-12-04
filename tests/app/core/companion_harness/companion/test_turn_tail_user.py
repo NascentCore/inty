@@ -5,21 +5,21 @@ Generated entirely by Cursor agent.
 
 from __future__ import annotations
 
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 
-from app.core.companion_harness.agent_channel.scope import AgentScope
+import pytest
+
 from app.core.agentic_companion.types import (
     AgenticLoopInputBatch,
     InputQueueRecord,
     QueueStatus,
 )
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-)
-import pytest
-
+from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.companion_harness.companion.implicit_signal_messages import (
     USER_SIGNED_ON_TRIGGER_USER_TEXT,
+)
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
 )
 from app.core.companion_harness.companion.turn_tail_user import (
     TurnTailUserMessage,

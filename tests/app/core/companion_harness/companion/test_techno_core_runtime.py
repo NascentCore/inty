@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from app.core.llms.client import CompanionLLMConfig
 from app.core.companion_harness.companion.manager import (
     CompanionConfig,
     CompanionManager,
@@ -9,7 +8,6 @@ from app.core.companion_harness.companion.models import (
     load_context_meta,
     load_prompt_bundle,
 )
-from app.core.companion_harness.prompt_builder import PromptBuilder
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
@@ -20,6 +18,8 @@ from app.core.companion_harness.memory.memory_registry import (
 from app.core.companion_harness.memory.memory_store_path_constants import (
     TECHNO_CORE_MD_REL,
 )
+from app.core.companion_harness.prompt_builder import PromptBuilder
+from app.core.llms.client import CompanionLLMConfig
 from app.techno_core.models import Sphere, TechnoCoreEvent, Visibility
 from app.techno_core.seeding import ensure_techno_core_seeded
 from tests.app.core.companion_harness.companion_memory_registry_dsn import (
