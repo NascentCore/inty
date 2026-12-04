@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 import pytest
 
 from app.core.companion_harness.companion.websocket_coordinator import (
