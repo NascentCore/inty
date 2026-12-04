@@ -70,6 +70,30 @@ def _capability_settled_dual_chat_leg_system_messages() -> list[dict[str, Any]]:
     return []
 
 
+def _append_settled_user_turn_private_memory_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> None:
+    """Append daily gist and semantic memory when experience profile allows private memory."""
+    if not experience_profile_injects_private_memory(context.context_mode):
+        return
+    if bundle.memory_daily_today_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_DAILY_GIST
+                + bundle.memory_daily_today_md.strip()
+            )
+        )
+    if bundle.memory_md.strip():
+        out.append(
+            _system_message(
+                MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
+            )
+        )
+
+
 def _persona_settled_user_turn_system_messages(
     *,
     bundle: PromptBundle,
@@ -95,20 +119,11 @@ def _persona_settled_user_turn_system_messages(
     out.append(_system_message(bundle.user_md.strip()))
     if include_significance_perception_slice:
         out.append(_system_message(bundle.significance_perception_md.strip()))
-    if experience_profile_injects_private_memory(context.context_mode):
-        if bundle.memory_daily_today_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_DAILY_GIST
-                    + bundle.memory_daily_today_md.strip()
-                )
-            )
-        if bundle.memory_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
-                )
-            )
+    _append_settled_user_turn_private_memory_slices(
+        out,
+        bundle=bundle,
+        context=context,
+    )
     return out
 
 
