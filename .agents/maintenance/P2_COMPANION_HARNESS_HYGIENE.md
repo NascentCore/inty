@@ -724,3 +724,15 @@ Open PRs checked: #4160 (`cursor/agent-maintenance-tasks-dec02-653`), #4157 (`cu
 - [x] **HYGIENE-2026-656** `companion/test_proactive_chat_envelope.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
 - [x] **HYGIENE-2026-657** `loop/test_bootstrap_user_chat_loop_context.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
 - [x] **HYGIENE-2026-658** `memory/test_user_md_identity.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec03-656` / pull/4163.
+
+## 2026-12-04 scan (cron)
+
+Source: open PR overlap check (#4163 #656–658, #4160 #653–655, #4157 #650–652 — no overlap); ruff UP017/UP035/UP041/F401/F841 + vulture `--min-confidence 80` clean on `app/core/companion_harness/`; ruff I001 follow-up on unclaimed harness test modules.
+
+Open PRs checked: #4163 (`cursor/agent-maintenance-tasks-dec03-656`), #4160 (`cursor/agent-maintenance-tasks-dec02-653`), #4157 (`cursor/agent-maintenance-tasks-dec01-650`) — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec04-659`)
+
+- [x] **HYGIENE-2026-659** `companion/test_techno_core_runtime.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec04-659` / pull/4166.
+- [x] **HYGIENE-2026-660** `companion/test_turn_tail_user.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec04-659` / pull/4166.
+- [x] **HYGIENE-2026-661** `companion/test_websocket_coordinator.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec04-659` / pull/4166.
