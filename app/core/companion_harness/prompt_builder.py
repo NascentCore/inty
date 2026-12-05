@@ -456,42 +456,50 @@ class PromptBuilder:
             user_md=self.bundle.user_md,
         )
 
+    def _greeting_bootstrap_capability_persona_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        out.extend(_capability_bootstrap_single_llm_system_messages())
+        out.extend(
+            _persona_bootstrap_user_turn_system_messages(
+                bundle=self.bundle,
+                context=self.context,
+            )
+        )
+        if self.bundle.significance_perception_md.strip():
+            out.append(
+                _system_message(self.bundle.significance_perception_md.strip())
+            )
+        out.append(_system_message(_output_contract_text()))
+        return out
+
+    def _greeting_settled_capability_persona_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        settled: list[dict[str, Any]] = []
+        settled.extend(
+            _capability_settled_single_llm_system_messages(self.bundle)
+        )
+        settled.extend(
+            _persona_settled_user_turn_system_messages(
+                bundle=self.bundle,
+                context=self.context,
+                include_significance_perception_slice=True,
+            )
+        )
+        settled.append(_system_message(_output_contract_text()))
+        return settled
+
     def _greeting_phase_capability_persona_system_dicts(
         self,
     ) -> list[dict[str, Any]]:
         """Capability + persona slices for greeting, keyed by bootstrap vs settled phase."""
         match self._compose_phase():
             case Phase.BOOTSTRAP:
-                out: list[dict[str, Any]] = []
-                out.extend(_capability_bootstrap_single_llm_system_messages())
-                out.extend(
-                    _persona_bootstrap_user_turn_system_messages(
-                        bundle=self.bundle,
-                        context=self.context,
-                    )
-                )
-                if self.bundle.significance_perception_md.strip():
-                    out.append(
-                        _system_message(
-                            self.bundle.significance_perception_md.strip()
-                        )
-                    )
-                out.append(_system_message(_output_contract_text()))
-                return out
+                return self._greeting_bootstrap_capability_persona_system_dicts()
             case Phase.SETTLED:
-                settled: list[dict[str, Any]] = []
-                settled.extend(
-                    _capability_settled_single_llm_system_messages(self.bundle)
-                )
-                settled.extend(
-                    _persona_settled_user_turn_system_messages(
-                        bundle=self.bundle,
-                        context=self.context,
-                        include_significance_perception_slice=True,
-                    )
-                )
-                settled.append(_system_message(_output_contract_text()))
-                return settled
+                return self._greeting_settled_capability_persona_system_dicts()
 
     def _greeting_core_system_dicts(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []

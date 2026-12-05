@@ -24,7 +24,7 @@ import uuid
 from copy import deepcopy
 from dataclasses import dataclass
 from collections.abc import Callable
-from typing import Any, Protocol
+from typing import Any, Never, Protocol
 
 from loguru import logger
 from openai import BadRequestError
@@ -352,6 +352,22 @@ def _tool_bg_initial_completion_for_tool_choice(
     )
 
 
+def _initial_tool_bg_tool_choice_attempts(force_tools: bool) -> list[str | None]:
+    attempts: list[str | None] = []
+    if force_tools:
+        attempts.append("required")
+    attempts.append(None)
+    return attempts
+
+
+def _raise_tool_bg_initial_completion_failure(
+    last_bad_request: BadRequestError | None,
+) -> Never:
+    if last_bad_request is not None:
+        raise last_bad_request
+    raise RuntimeError("tool_background initial completion: empty attempts")
+
+
 def _initial_tool_bg_completion_with_fallbacks(
     client: Any,
     chat_completion_sync: ChatCompletionsSyncPort,
@@ -367,13 +383,8 @@ def _initial_tool_bg_completion_with_fallbacks(
 
     Returns (response, meta for last_chat_completion_request snapshot).
     """
-    attempts: list[str | None] = []
-    if force_tools:
-        attempts.append("required")
-    attempts.append(None)
-
     last_br: BadRequestError | None = None
-    for tc in attempts:
+    for tc in _initial_tool_bg_tool_choice_attempts(force_tools):
         try:
             resp = _tool_bg_initial_completion_for_tool_choice(
                 client,
@@ -394,9 +405,7 @@ def _initial_tool_bg_completion_with_fallbacks(
                 exc,
             )
             continue
-    if last_br is not None:
-        raise last_br
-    raise RuntimeError("tool_background initial completion: empty attempts")
+    _raise_tool_bg_initial_completion_failure(last_br)
 
 
 def _openai_messages_payload(
@@ -901,6 +910,37 @@ def _tool_bg_resolve_finish_envelope_routing(
     )
 
 
+def _tool_bg_user_facing_base_nl(
+    routing: Any,
+    appended_turn_msgs: list[dict[str, Any]],
+) -> str:
+    output_to_user_flag = routing.output_to_user
+    base_nl = (routing.user_facing_reply or "").strip()
+    if output_to_user_flag and not base_nl:
+        filler = _tool_bg_nl_filler_from_appended_turn(appended_turn_msgs)
+        if filler:
+            base_nl = filler
+    return base_nl
+
+
+def _tool_bg_feedback_delivery_adjustment(
+    *,
+    feedback_display: Any,
+    base_nl: str,
+    output_to_user_flag: bool,
+    should_push: bool,
+) -> tuple[str, bool, bool]:
+    deliver_output_to_user = output_to_user_flag
+    match feedback_display:
+        case None:
+            return base_nl, deliver_output_to_user, should_push
+        case _:
+            display_text = feedback_display.display_text
+            if display_text.strip():
+                return display_text, True, True
+            return display_text, deliver_output_to_user, should_push
+
+
 def _tool_bg_resolve_delivery_display(
     *,
     routing: Any,
@@ -914,11 +954,7 @@ def _tool_bg_resolve_delivery_display(
         generation_deliver=generation_deliver,
         output_to_user=output_to_user_flag,
     )
-    base_nl = (routing.user_facing_reply or "").strip()
-    if output_to_user_flag and not base_nl:
-        filler = _tool_bg_nl_filler_from_appended_turn(appended_turn_msgs)
-        if filler:
-            base_nl = filler
+    base_nl = _tool_bg_user_facing_base_nl(routing, appended_turn_msgs)
     from app.core.companion_harness.tools.companion_user_feedback import (
         resolve_user_visible_feedback_display_text,
     )
@@ -927,14 +963,14 @@ def _tool_bg_resolve_delivery_display(
         llm_reply=base_nl,
         appended_turn_msgs=appended_turn_msgs,
     )
-    deliver_output_to_user = output_to_user_flag
-    if feedback_display is not None:
-        display_text = feedback_display.display_text
-        if display_text.strip():
-            should_push = True
-            deliver_output_to_user = True
-    else:
-        display_text = base_nl
+    display_text, deliver_output_to_user, should_push = (
+        _tool_bg_feedback_delivery_adjustment(
+            feedback_display=feedback_display,
+            base_nl=base_nl,
+            output_to_user_flag=output_to_user_flag,
+            should_push=should_push,
+        )
+    )
     return _ToolBgDeliveryDisplayResolution(
         display_text=display_text,
         deliver_output_to_user=deliver_output_to_user,

@@ -37,6 +37,52 @@ def _capture_wrapped_llm_run_id_from_trace_container_end(
         _LS_WRAPPED_LLM_RUN_ID.set(run_id)
 
 
+def _inty_langsmith_handle_container_end(
+    orig_handle_container_end: Any,
+    container: Any,
+    outputs: Any,
+    error: Any,
+    outputs_processor: Any,
+) -> Any:
+    """LangSmith ``_handle_container_end`` wrapper that stashes wrap_openai LLM run id."""
+    try:
+        _capture_wrapped_llm_run_id_from_trace_container_end(
+            container,
+            outputs_processor=outputs_processor,
+        )
+    except Exception as exc:
+        logger.debug("langsmith wrapped llm run id capture skipped: {}", exc)
+    return orig_handle_container_end(
+        container,
+        outputs=outputs,
+        error=error,
+        outputs_processor=outputs_processor,
+    )
+
+
+def _apply_langsmith_handle_container_end_patch(ls_rh: Any) -> None:
+    """Install ``_inty_langsmith_handle_container_end`` on langsmith.run_helpers."""
+    global _LS_HANDLE_CONTAINER_END_PATCHED
+    _orig = ls_rh._handle_container_end
+
+    def _patched_handle_container_end(
+        container: Any,
+        outputs: Any = None,
+        error: Any = None,
+        outputs_processor: Any = None,
+    ) -> Any:
+        return _inty_langsmith_handle_container_end(
+            _orig,
+            container,
+            outputs,
+            error,
+            outputs_processor,
+        )
+
+    ls_rh._handle_container_end = _patched_handle_container_end
+    _LS_HANDLE_CONTAINER_END_PATCHED = True
+
+
 def _ensure_langsmith_handle_container_end_patch() -> None:
     """Capture wrap_openai LLM RunTree id from the trace container (not get_current_run_tree)."""
     global _LS_HANDLE_CONTAINER_END_PATCHED
@@ -45,32 +91,7 @@ def _ensure_langsmith_handle_container_end_patch() -> None:
     try:
         from langsmith import run_helpers as ls_rh
 
-        _orig = ls_rh._handle_container_end
-
-        def _inty_handle_container_end(
-            container: Any,
-            outputs: Any = None,
-            error: Any = None,
-            outputs_processor: Any = None,
-        ) -> None:
-            try:
-                _capture_wrapped_llm_run_id_from_trace_container_end(
-                    container,
-                    outputs_processor=outputs_processor,
-                )
-            except Exception as exc:
-                logger.debug(
-                    "langsmith wrapped llm run id capture skipped: {}", exc
-                )
-            return _orig(
-                container,
-                outputs=outputs,
-                error=error,
-                outputs_processor=outputs_processor,
-            )
-
-        ls_rh._handle_container_end = _inty_handle_container_end
-        _LS_HANDLE_CONTAINER_END_PATCHED = True
+        _apply_langsmith_handle_container_end_patch(ls_rh)
     except Exception as exc:
         logger.debug("langsmith _handle_container_end patch skipped: {}", exc)
 
