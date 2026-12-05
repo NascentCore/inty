@@ -745,6 +745,6 @@ Open PRs checked: #4166 (`cursor/agent-maintenance-tasks-dec04-659`), #4163 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec05-662`)
 
-- [ ] **HYGIENE-2026-662** `loop/test_context.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-663** `memory/test_memory_pipeline_living_sphere.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-664** `memory/test_memory_registry.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-662** `loop/test_context.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec05-662` / pull/4169.
+- [x] **HYGIENE-2026-663** `memory/test_memory_pipeline_living_sphere.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec05-662` / pull/4169.
+- [x] **HYGIENE-2026-664** `memory/test_memory_registry.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec05-662` / pull/4169.

@@ -23,7 +23,6 @@ from app.core.companion_harness.loop.context import (
 )
 from app.core.companion_harness.loop.track_policy import TRACK_POLICY
 from app.core.companion_harness.prompting.bundle import PromptBundle
-
 from tests.app.core.companion_harness.loop.context_builder_test_support import (
     base_user_chat_loop_builder_kwargs,
     loop_execution_for_track,

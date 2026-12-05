@@ -15,8 +15,8 @@ from app.core.companion_harness.memory.dreaming_consolidation import (
 )
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
-    COMPANIONSHIP_MD_REL,
     COMPANION_LIVING_SPHERE_CURATOR_JSON_REL,
+    COMPANIONSHIP_MD_REL,
     IDENTITY_MD_REL,
     LIVING_SPHERE_MD_REL,
     LIVING_SPHERE_UPDATES_JSONL_REL,
