@@ -177,6 +177,21 @@ def _log_dreaming_batch_observed(
     )
 
 
+def _dreaming_batch_langsmith_parent_ids(
+    langsmith_root_run: Any | None,
+) -> tuple[str, str]:
+    """Resolve LangSmith trace and run ids from a dreaming batch parent run."""
+    from app.core.companion_harness.companion.llm_chat_runtime import (
+        companion_turn_langsmith_parent_run_id_str,
+        companion_turn_langsmith_parent_trace_id_str,
+    )
+
+    return (
+        companion_turn_langsmith_parent_trace_id_str(langsmith_root_run),
+        companion_turn_langsmith_parent_run_id_str(langsmith_root_run),
+    )
+
+
 def record_dreaming_batch_observability(
     *,
     session: CompanionSession,
@@ -188,15 +203,9 @@ def record_dreaming_batch_observability(
 ) -> None:
     """Persist runtime event and close LangSmith parent for one dreaming batch."""
     assert batch_error is None or outcome == DreamingBatchOutcome.BATCH_FAILED
-    from app.core.companion_harness.companion.llm_chat_runtime import (
-        companion_turn_langsmith_parent_run_id_str,
-        companion_turn_langsmith_parent_trace_id_str,
-    )
-
-    ls_trace_id = companion_turn_langsmith_parent_trace_id_str(
+    ls_trace_id, ls_run_id = _dreaming_batch_langsmith_parent_ids(
         langsmith_root_run
     )
-    ls_run_id = companion_turn_langsmith_parent_run_id_str(langsmith_root_run)
     append_runtime_event(
         session.store,
         build_inner_tick_dreaming_runtime_event_record(

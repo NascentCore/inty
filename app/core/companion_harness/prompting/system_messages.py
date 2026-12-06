@@ -969,19 +969,26 @@ def append_profile_collection_system_messages(
     return out
 
 
-def _extend_tool_side_static_system_slices(
+def _extend_tool_side_doctrine_auxiliary_slices(
+    out: list[dict[str, Any]],
+    *,
+    include_auxiliary: bool,
+) -> None:
+    """Append doctrine and optional auxiliary slices for tool-side static stacks."""
+    out.extend(_doctrine_system_messages())
+    if include_auxiliary:
+        out.extend(_auxiliary_system_messages())
+
+
+def _extend_tool_side_capability_persona_output_slices(
     out: list[dict[str, Any]],
     *,
     bundle: PromptBundle,
     context: ContextMeta,
     inner_tick_turn: bool,
     skip_memory_blocks: bool,
-    include_auxiliary: bool,
 ) -> None:
-    """Append doctrine→capability→persona→output slices for tool-side static stacks."""
-    out.extend(_doctrine_system_messages())
-    if include_auxiliary:
-        out.extend(_auxiliary_system_messages())
+    """Append capability→persona→output slices for tool-side static stacks."""
     out.extend(
         _capability_system_messages(
             bundle=bundle,
@@ -1013,6 +1020,29 @@ def _extend_tool_side_static_system_slices(
             include_significance_perception_slice=False,
             chat_branch_no_tool_api=False,
         )
+    )
+
+
+def _extend_tool_side_static_system_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    inner_tick_turn: bool,
+    skip_memory_blocks: bool,
+    include_auxiliary: bool,
+) -> None:
+    """Append doctrine→capability→persona→output slices for tool-side static stacks."""
+    _extend_tool_side_doctrine_auxiliary_slices(
+        out,
+        include_auxiliary=include_auxiliary,
+    )
+    _extend_tool_side_capability_persona_output_slices(
+        out,
+        bundle=bundle,
+        context=context,
+        inner_tick_turn=inner_tick_turn,
+        skip_memory_blocks=skip_memory_blocks,
     )
 
 

@@ -524,6 +524,27 @@ class _PromptBundleLoadedMemDocs:
     daily_md: str
 
 
+def _read_prompt_bundle_memdoc_slices_grouped(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+) -> tuple[
+    tuple[str, str],
+    tuple[str, str, str, str, str, str],
+    tuple[str, str, str, str, str, str, str],
+]:
+    """Load memory, persona, and world MemDoc groups for ``PromptBundle`` assembly."""
+    day = local_date_str()
+    memory_group = _read_prompt_bundle_memory_injection_slices(
+        store,
+        meta=meta,
+        day=day,
+    )
+    persona_group = _prompt_bundle_required_persona_from_store(store)
+    world_group = _prompt_bundle_optional_world_and_templates(store)
+    return memory_group, persona_group, world_group
+
+
 def _load_prompt_bundle_memdocs_from_store(
     store: MemoryStore,
     *,
@@ -531,15 +552,18 @@ def _load_prompt_bundle_memdocs_from_store(
 ) -> _PromptBundleLoadedMemDocs:
     """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
     ensure_template_seeded_core_documents_in_store(store)
-    day = local_date_str()
-    memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
+    (memory_long, daily_md), persona, world = _read_prompt_bundle_memdoc_slices_grouped(
         store,
         meta=meta,
-        day=day,
     )
-    identity, soul, style_md, user_md, channels_md, companionship_md = (
-        _prompt_bundle_required_persona_from_store(store)
-    )
+    (
+        identity,
+        soul,
+        style_md,
+        user_md,
+        channels_md,
+        companionship_md,
+    ) = persona
     (
         techno_core_md,
         living_sphere_md,
@@ -548,7 +572,7 @@ def _load_prompt_bundle_memdocs_from_store(
         about_md,
         significance_perception_md,
         output_format_im_dm_md,
-    ) = _prompt_bundle_optional_world_and_templates(store)
+    ) = world
     return _PromptBundleLoadedMemDocs(
         identity=identity,
         soul=soul,

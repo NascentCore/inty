@@ -425,6 +425,25 @@ async def _emit_prompt_plan_interim_output_if_needed(
     )
 
 
+def _prompt_plan_interim_assistant_visible_body(
+    message: Any,
+    *,
+    trace_id: str,
+    round_index: int,
+) -> str | None:
+    """Resolve interim assistant body; log when tool calls lack visible text."""
+    body = resolve_in_turn_assistant_visible_text(message)
+    if body is None:
+        if _prompt_plan_message_had_tool_calls(message):
+            logger.warning(
+                "in_turn_visible_text_missing trace_id={} round_index={}",
+                trace_id,
+                round_index,
+            )
+        return None
+    return body
+
+
 async def _persist_prompt_plan_interim_assistant(
     message: Any,
     *,
@@ -439,14 +458,12 @@ async def _persist_prompt_plan_interim_assistant(
     state: _PromptPlanInterimPersistState,
 ) -> None:
     state.round_index += 1
-    body = resolve_in_turn_assistant_visible_text(message)
+    body = _prompt_plan_interim_assistant_visible_body(
+        message,
+        trace_id=trace_id,
+        round_index=state.round_index,
+    )
     if body is None:
-        if _prompt_plan_message_had_tool_calls(message):
-            logger.warning(
-                "in_turn_visible_text_missing trace_id={} round_index={}",
-                trace_id,
-                state.round_index,
-            )
         return
     had_tool_calls = _prompt_plan_message_had_tool_calls(message)
     assistant_msg_uuid = _append_prompt_plan_interim_assistant_transcript(

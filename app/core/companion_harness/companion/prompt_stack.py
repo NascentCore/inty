@@ -153,6 +153,38 @@ def companion_tools_for_turn(
     return tools_for_turn
 
 
+def _raise_companion_system_messages_composer_required(
+    track: CompanionTurnTrack,
+) -> None:
+    """Tracks whose system stack is built only via ``turn_pipeline`` composers."""
+    match track:
+        case CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING:
+            detail = (
+                "IMPLICIT_SIGN_ON_GREETING system messages must be composed via "
+                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
+            )
+        case CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT:
+            detail = (
+                "INNER_TICK_PROACTIVE_CHAT system messages must be composed via "
+                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
+            )
+        case CompanionTurnTrack.INNER_TICK_SCHEDULED:
+            detail = (
+                "INNER_TICK_SCHEDULED system messages must be composed via "
+                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
+            )
+        case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
+            detail = (
+                "USER_CHAT_BOOTSTRAP system messages must be composed via "
+                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
+            )
+        case _:
+            raise AssertionError(
+                f"unexpected track for composer-required system messages: {track!r}"
+            )
+    raise RuntimeError(detail)
+
+
 def _companion_system_messages_core_for_track(
     *,
     store: MemoryStore,
@@ -162,21 +194,13 @@ def _companion_system_messages_core_for_track(
 ) -> list[dict[str, Any]]:
     """Track-specific system stack before runtime channel clauses."""
     match track:
-        case CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING:
-            raise RuntimeError(
-                "IMPLICIT_SIGN_ON_GREETING system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT:
-            raise RuntimeError(
-                "INNER_TICK_PROACTIVE_CHAT system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_SCHEDULED:
-            raise RuntimeError(
-                "INNER_TICK_SCHEDULED system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
+        case (
+            CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING
+            | CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT
+            | CompanionTurnTrack.INNER_TICK_SCHEDULED
+            | CompanionTurnTrack.USER_CHAT_BOOTSTRAP
+        ):
+            _raise_companion_system_messages_composer_required(track)
         case (
             CompanionTurnTrack.INNER_TICK_MONOLOG
             | CompanionTurnTrack.INNER_TICK_AUTONOMY
@@ -186,11 +210,6 @@ def _companion_system_messages_core_for_track(
                 bundle=bundle,
                 context=context,
                 store=store,
-            )
-        case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
-            raise RuntimeError(
-                "USER_CHAT_BOOTSTRAP system messages must be composed via "
-                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
             )
         case CompanionTurnTrack.USER_CHAT:
             return build_settled_user_turn_dual_chat_leg_system_messages(

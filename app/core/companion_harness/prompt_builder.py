@@ -518,12 +518,11 @@ class PromptBuilder:
         )
         return out
 
-    def _settled_inner_tick_chat_core_system_dicts(
+    def _settled_inner_tick_capability_persona_output_system_dicts(
         self,
     ) -> list[dict[str, Any]]:
+        """Capability, persona, and output slices for proactive/scheduled inner-tick chat."""
         out: list[dict[str, Any]] = []
-        out.extend(_doctrine_system_messages())
-        out.extend(_auxiliary_system_messages())
         out.extend(
             _capability_system_messages(
                 bundle=self.bundle,
@@ -556,6 +555,15 @@ class PromptBuilder:
                 chat_branch_no_tool_api=False,
             )
         )
+        return out
+
+    def _settled_inner_tick_chat_core_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        out.extend(_doctrine_system_messages())
+        out.extend(_auxiliary_system_messages())
+        out.extend(self._settled_inner_tick_capability_persona_output_system_dicts())
         return out
 
     def _bootstrap_inner_tick_chat_core_system_dicts(
