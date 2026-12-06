@@ -709,6 +709,6 @@ Open PRs checked: #4169 (`cursor/agent-maintenance-tasks-dec05-662`), #4166 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec06-665`)
 
-- [ ] **HYGIENE-2026-665** `prompting/test_track_composer.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-666** `prompting/test_tracks.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-667** `runtime/test_inner_tick_fire.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-665** `prompting/test_track_composer.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec06-665` / pull/4172.
+- [x] **HYGIENE-2026-666** `prompting/test_tracks.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec06-665` / pull/4172.
+- [x] **HYGIENE-2026-667** `runtime/test_inner_tick_fire.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec06-665` / pull/4172.
