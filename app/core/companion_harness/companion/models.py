@@ -545,17 +545,14 @@ def _read_prompt_bundle_memdoc_slices_grouped(
     return memory_group, persona_group, world_group
 
 
-def _load_prompt_bundle_memdocs_from_store(
-    store: MemoryStore,
+def _assemble_prompt_bundle_loaded_memdocs(
     *,
-    meta: ContextMeta,
+    memory_long: str,
+    daily_md: str,
+    persona: tuple[str, str, str, str, str, str],
+    world: tuple[str, str, str, str, str, str, str],
 ) -> _PromptBundleLoadedMemDocs:
-    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
-    ensure_template_seeded_core_documents_in_store(store)
-    (memory_long, daily_md), persona, world = _read_prompt_bundle_memdoc_slices_grouped(
-        store,
-        meta=meta,
-    )
+    """Build ``_PromptBundleLoadedMemDocs`` from grouped MemDoc slice tuples."""
     (
         identity,
         soul,
@@ -589,6 +586,25 @@ def _load_prompt_bundle_memdocs_from_store(
         significance_perception_md=significance_perception_md,
         output_format_im_dm_md=output_format_im_dm_md,
         daily_md=daily_md,
+    )
+
+
+def _load_prompt_bundle_memdocs_from_store(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+) -> _PromptBundleLoadedMemDocs:
+    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
+    ensure_template_seeded_core_documents_in_store(store)
+    (memory_long, daily_md), persona, world = _read_prompt_bundle_memdoc_slices_grouped(
+        store,
+        meta=meta,
+    )
+    return _assemble_prompt_bundle_loaded_memdocs(
+        memory_long=memory_long,
+        daily_md=daily_md,
+        persona=persona,
+        world=world,
     )
 
 
