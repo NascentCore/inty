@@ -19,8 +19,10 @@ from app.core.companion_harness.prompting.compose_context import (
     build_turn_compose_context,
 )
 from app.core.companion_harness.prompting.leg_kind import PromptLegKind
-from app.core.companion_harness.prompting.track_composer import TrackPromptComposer
 from app.core.companion_harness.prompting.phase import resolve_compose_phase
+from app.core.companion_harness.prompting.track_composer import (
+    TrackPromptComposer,
+)
 
 
 def _bundle() -> PromptBundle:
