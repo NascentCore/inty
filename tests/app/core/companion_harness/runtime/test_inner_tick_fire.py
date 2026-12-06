@@ -8,9 +8,9 @@ import pytest
 
 from app.core.companion_harness.companion.inner_tick_kind import InnerTickKind
 from app.core.companion_harness.companion.models import (
+    MONOLOG_INNER_TICK_CHAT_HISTORY_USER_MARKER,
     CompanionTurnResult,
     InnerTickThrottleKind,
-    MONOLOG_INNER_TICK_CHAT_HISTORY_USER_MARKER,
 )
 from app.core.companion_harness.runtime.inner_tick_fire import (
     InnerTickKernelInput,
