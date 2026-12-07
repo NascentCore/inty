@@ -709,6 +709,6 @@ Open PRs checked: #4172 (`cursor/agent-maintenance-tasks-dec06-665`), #4169 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec07-668`)
 
-- [ ] **HYGIENE-2026-668** `memory/user_md_identity.py`: ruff PLC0414 — drop useless `USER_MD_REL as USER_MD_REL` import alias.
-- [ ] **HYGIENE-2026-669** `companion/websocket_coordinator.py`: ruff RUF012 — `ClassVar` for mutable class-level `_trackers` list.
-- [ ] **HYGIENE-2026-670** `llm/test_langsmith_completion_enrich.py`: ruff UP037 — remove quotes from return type annotation.
+- [x] **HYGIENE-2026-668** `memory/user_md_identity.py`: ruff PLC0414 — drop useless `USER_MD_REL as USER_MD_REL` import alias. Fixed in `cursor/agent-maintenance-tasks-dec07-668` / pull/4175.
+- [x] **HYGIENE-2026-669** `companion/websocket_coordinator.py`: ruff RUF012 — `ClassVar` for mutable class-level `_trackers` list. Fixed in `cursor/agent-maintenance-tasks-dec07-668` / pull/4175.
+- [x] **HYGIENE-2026-670** `llm/test_langsmith_completion_enrich.py`: ruff UP037 — remove quotes from return type annotation. Fixed in `cursor/agent-maintenance-tasks-dec07-668` / pull/4175.
