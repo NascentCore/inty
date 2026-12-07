@@ -33,7 +33,7 @@ class _CompletionWithFailingCopy:
 
     def model_copy(
         self, *, update: dict[str, Any]
-    ) -> "_CompletionWithFailingCopy":
+    ) -> _CompletionWithFailingCopy:
         assert update == {"langsmith_llm_run_id": "llm-run-1"}
         raise RuntimeError("copy failed")
 
