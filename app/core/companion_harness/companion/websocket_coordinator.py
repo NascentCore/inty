@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Coroutine
 from dataclasses import dataclass, field
-from typing import Any, TypeVar
+from typing import Any, ClassVar, TypeVar
 
 from app.services.agentic_companion.session import (
     Coordinator,
@@ -74,7 +74,7 @@ class ChatWsInflightTurnTracker:
 class ChatWsInflightShutdownRegistry:
     """Process-wide index of live :class:`ChatWsInflightTurnTracker` instances for shutdown."""
 
-    _trackers: list[ChatWsInflightTurnTracker] = []
+    _trackers: ClassVar[list[ChatWsInflightTurnTracker]] = []
 
     @classmethod
     def register(cls, tracker: ChatWsInflightTurnTracker) -> None:
