@@ -173,6 +173,34 @@ def append_jsonl_literal_paths(relative_path: str) -> list[str]:
     return paths
 
 
+def _ast_module_imports_symbol(tree: ast.Module, name: str) -> bool:
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.module:
+            continue
+        for alias in node.names:
+            if alias.name == name:
+                return True
+    return False
+
+
+def _ast_module_calls_symbol(tree: ast.Module, name: str) -> bool:
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name) and func.id == name:
+            return True
+        if isinstance(func, ast.Attribute) and func.attr == name:
+            return True
+    return False
+
+
+def _ast_module_references_symbol(tree: ast.Module, name: str) -> bool:
+    if _ast_module_imports_symbol(tree, name):
+        return True
+    return _ast_module_calls_symbol(tree, name)
+
+
 def app_py_files_importing_or_calling(name: str) -> list[str]:
     """app/**/*.py files that import or call ``name`` (not docstring mentions)."""
     app_dir = repo_root() / "app"
@@ -180,18 +208,6 @@ def app_py_files_importing_or_calling(name: str) -> list[str]:
     for path in sorted(app_dir.rglob("*.py")):
         rel = path.relative_to(repo_root()).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                for alias in node.names:
-                    if alias.name == name:
-                        hits.append(rel)
-                        break
-            if isinstance(node, ast.Call):
-                func = node.func
-                if isinstance(func, ast.Name) and func.id == name:
-                    hits.append(rel)
-                    break
-                if isinstance(func, ast.Attribute) and func.attr == name:
-                    hits.append(rel)
-                    break
+        if _ast_module_references_symbol(tree, name):
+            hits.append(rel)
     return sorted(set(hits))
