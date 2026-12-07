@@ -370,6 +370,21 @@ async def _prompt_plan_refresh_tools_after_append(
         acc.loop_tools = refreshed
 
 
+def _log_prompt_plan_interim_missing_visible_text(
+    message: Any,
+    *,
+    trace_id: str,
+    round_index: int,
+) -> None:
+    if not _prompt_plan_message_had_tool_calls(message):
+        return
+    logger.warning(
+        "in_turn_visible_text_missing trace_id={} round_index={}",
+        trace_id,
+        round_index,
+    )
+
+
 def _append_prompt_plan_interim_assistant_transcript(
     *,
     store: MemoryStore,
@@ -441,12 +456,11 @@ async def _persist_prompt_plan_interim_assistant(
     state.round_index += 1
     body = resolve_in_turn_assistant_visible_text(message)
     if body is None:
-        if _prompt_plan_message_had_tool_calls(message):
-            logger.warning(
-                "in_turn_visible_text_missing trace_id={} round_index={}",
-                trace_id,
-                state.round_index,
-            )
+        _log_prompt_plan_interim_missing_visible_text(
+            message,
+            trace_id=trace_id,
+            round_index=state.round_index,
+        )
         return
     had_tool_calls = _prompt_plan_message_had_tool_calls(message)
     assistant_msg_uuid = _append_prompt_plan_interim_assistant_transcript(
