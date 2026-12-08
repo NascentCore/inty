@@ -6,37 +6,33 @@ import json
 from datetime import UTC, datetime
 from typing import Any
 
-from app.core.companion_harness.companion.proactive_chat import (
-    BOOTSTRAP_PROACTIVE_CONTEXTUAL_OVERLAY,
-)
 from app.core.companion_harness.companion.bootstrap import (
     load_bootstrap_spec_text,
     load_bootstrap_telegram_profile_slice_text,
 )
 from app.core.companion_harness.companion.models import ChatMessage, ContextMeta
-from app.core.companion_harness.prompting.tracks import (
-    build_settled_user_turn_dual_chat_leg_system_messages,
-)
-from app.core.companion_harness.prompting.system_messages import (
-    build_system_messages_for_tool_track,
+from app.core.companion_harness.companion.proactive_chat import (
+    BOOTSTRAP_PROACTIVE_CONTEXTUAL_OVERLAY,
 )
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
 )
+from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.turn_tail_user import (
     TurnTailUserMessage,
 )
-from app.core.companion_harness.memory.user_md_identity import (
-    UserIdentityFieldLabel,
-    fill_user_md_identity_fields,
-    load_user_md_template_text,
-)
+from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
     IDENTITY_MD_REL,
     LIFE_CURRENTS_MD_REL,
     USER_MD_REL,
+)
+from app.core.companion_harness.memory.user_md_identity import (
+    UserIdentityFieldLabel,
+    fill_user_md_identity_fields,
+    load_user_md_template_text,
 )
 from app.core.companion_harness.prompt_builder import (
     PromptBuilder,
@@ -48,15 +44,19 @@ from app.core.companion_harness.prompt_builder import (
     refresh_single_llm_user_chat_prompt_prefix,
 )
 from app.core.companion_harness.prompting.bundle import PromptBundle
-from app.core.companion_harness.tools.companion_tool_runtime import (
-    build_openai_bootstrap_track_tools,
-    build_openai_repl_tools,
+from app.core.companion_harness.prompting.system_messages import (
+    build_system_messages_for_tool_track,
+)
+from app.core.companion_harness.prompting.tracks import (
+    build_settled_user_turn_dual_chat_leg_system_messages,
 )
 from app.core.companion_harness.tools.companion_tool_definitions import (
     CompanionToolName,
 )
-from app.core.companion_harness.companion.scope import CompanionScope
-from app.core.companion_harness.memory.memory_store import MemoryStore
+from app.core.companion_harness.tools.companion_tool_runtime import (
+    build_openai_bootstrap_track_tools,
+    build_openai_repl_tools,
+)
 
 
 def _bundle() -> PromptBundle:
