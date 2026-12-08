@@ -64,6 +64,7 @@ from app.core.companion_harness.prompting.system_messages import (
     _system_message,
     append_profile_collection_system_messages,
     build_system_messages_for_tool_track,
+    extend_settled_inner_tick_chat_core_system_slices,
 )
 from app.core.companion_harness.prompting.tracks import (
     _capability_bootstrap_single_llm_system_messages,
@@ -196,6 +197,61 @@ def _system_dicts_to_prompt_messages(
     system_dicts: list[dict[str, Any]],
 ) -> tuple[PromptMessage, ...]:
     return openai_dialogue_dicts_to_prompt_messages(system_dicts)
+
+
+def _prompt_plan_messages_from_system_transcript_and_splice(
+    *,
+    system_dicts: list[dict[str, Any]],
+    transcript_window: list[ChatMessage],
+    tail_splice_thoughts: tuple[AiPrivateThought, ...],
+) -> list[PromptMessage]:
+    """System prefix + transcript window + optional ai_private thought splice rows."""
+    messages: list[PromptMessage] = list(
+        _system_dicts_to_prompt_messages(system_dicts)
+    )
+    messages.extend(
+        openai_dialogue_dicts_to_prompt_messages(
+            transcript_rows_to_openai_dialogue(transcript_window)
+        )
+    )
+    for thought in tail_splice_thoughts:
+        messages.append(
+            PromptMessage(
+                role=PromptMessageRole.ASSISTANT,
+                content=transcript_message_content_for_llm(
+                    content=thought.text,
+                    ts=thought.ts,
+                ),
+            )
+        )
+    return messages
+
+
+def _append_prompt_plan_time_context_and_tail_user(
+    messages: list[PromptMessage],
+    *,
+    runtime_context: TurnRuntimeContext,
+    tail_user_messages: tuple[TurnTailUserMessage, ...],
+    implicit_sign_on_turn: bool,
+) -> None:
+    """Append client time system slice and tail user utterance rows in place."""
+    time_ctx_system = _companion_user_time_context_system_for_llm(
+        implicit_signal_bundle=runtime_context.implicit_signal_bundle,
+    )
+    if time_ctx_system is not None:
+        messages.append(
+            PromptMessage(
+                role=PromptMessageRole.SYSTEM,
+                content=time_ctx_system,
+            )
+        )
+    for tail_user in tail_user_message_contents_for_llm(
+        tail_user_messages=tail_user_messages,
+        implicit_sign_on_turn=implicit_sign_on_turn,
+    ):
+        messages.append(
+            PromptMessage(role=PromptMessageRole.USER, content=tail_user)
+        )
 
 
 def _append_runtime_channel_system_extras(
@@ -356,41 +412,17 @@ class PromptBuilder:
         implicit_sign_on_turn: bool,
         tail_splice_thoughts: tuple[AiPrivateThought, ...],
     ) -> PromptPlan:
-        messages: list[PromptMessage] = list(
-            _system_dicts_to_prompt_messages(system_dicts)
+        messages = _prompt_plan_messages_from_system_transcript_and_splice(
+            system_dicts=system_dicts,
+            transcript_window=transcript_window,
+            tail_splice_thoughts=tail_splice_thoughts,
         )
-        messages.extend(
-            openai_dialogue_dicts_to_prompt_messages(
-                transcript_rows_to_openai_dialogue(transcript_window)
-            )
-        )
-        for thought in tail_splice_thoughts:
-            messages.append(
-                PromptMessage(
-                    role=PromptMessageRole.ASSISTANT,
-                    content=transcript_message_content_for_llm(
-                        content=thought.text,
-                        ts=thought.ts,
-                    ),
-                )
-            )
-        time_ctx_system = _companion_user_time_context_system_for_llm(
-            implicit_signal_bundle=self.runtime_context.implicit_signal_bundle,
-        )
-        if time_ctx_system is not None:
-            messages.append(
-                PromptMessage(
-                    role=PromptMessageRole.SYSTEM,
-                    content=time_ctx_system,
-                )
-            )
-        for tail_user in tail_user_message_contents_for_llm(
+        _append_prompt_plan_time_context_and_tail_user(
+            messages,
+            runtime_context=self.runtime_context,
             tail_user_messages=tail_user_messages,
             implicit_sign_on_turn=implicit_sign_on_turn,
-        ):
-            messages.append(
-                PromptMessage(role=PromptMessageRole.USER, content=tail_user)
-            )
+        )
         return PromptPlan(
             messages=tuple(messages),
             tools=tools,
@@ -425,38 +457,56 @@ class PromptBuilder:
             user_md=self.bundle.user_md,
         )
 
+    def _greeting_bootstrap_capability_persona_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        out.extend(_capability_bootstrap_single_llm_system_messages())
+        out.extend(
+            _persona_bootstrap_user_turn_system_messages(
+                bundle=self.bundle,
+                context=self.context,
+            )
+        )
+        if self.bundle.significance_perception_md.strip():
+            out.append(
+                _system_message(self.bundle.significance_perception_md.strip())
+            )
+        out.append(_system_message(_output_contract_text()))
+        return out
+
+    def _greeting_settled_capability_persona_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        settled: list[dict[str, Any]] = []
+        settled.extend(
+            _capability_settled_single_llm_system_messages(self.bundle)
+        )
+        settled.extend(
+            _persona_settled_user_turn_system_messages(
+                bundle=self.bundle,
+                context=self.context,
+                include_significance_perception_slice=True,
+            )
+        )
+        settled.append(_system_message(_output_contract_text()))
+        return settled
+
+    def _greeting_phase_capability_persona_system_dicts(
+        self,
+    ) -> list[dict[str, Any]]:
+        """Capability + persona slices for greeting, keyed by bootstrap vs settled phase."""
+        match self._compose_phase():
+            case Phase.BOOTSTRAP:
+                return self._greeting_bootstrap_capability_persona_system_dicts()
+            case Phase.SETTLED:
+                return self._greeting_settled_capability_persona_system_dicts()
+
     def _greeting_core_system_dicts(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         out.extend(_doctrine_system_messages())
         out.extend(_auxiliary_system_messages())
-        match self._compose_phase():
-            case Phase.BOOTSTRAP:
-                out.extend(_capability_bootstrap_single_llm_system_messages())
-                out.extend(
-                    _persona_bootstrap_user_turn_system_messages(
-                        bundle=self.bundle,
-                        context=self.context,
-                    )
-                )
-                if self.bundle.significance_perception_md.strip():
-                    out.append(
-                        _system_message(
-                            self.bundle.significance_perception_md.strip()
-                        )
-                    )
-                out.append(_system_message(_output_contract_text()))
-            case Phase.SETTLED:
-                out.extend(
-                    _capability_settled_single_llm_system_messages(self.bundle)
-                )
-                out.extend(
-                    _persona_settled_user_turn_system_messages(
-                        bundle=self.bundle,
-                        context=self.context,
-                        include_significance_perception_slice=True,
-                    )
-                )
-                out.append(_system_message(_output_contract_text()))
+        out.extend(self._greeting_phase_capability_persona_system_dicts())
         out.extend(
             assemble_contextual_slices(
                 self._turn_compose_context(
@@ -473,39 +523,10 @@ class PromptBuilder:
         self,
     ) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
-        out.extend(_doctrine_system_messages())
-        out.extend(_auxiliary_system_messages())
-        out.extend(
-            _capability_system_messages(
-                bundle=self.bundle,
-                tools_on=False,
-                chat_branch_no_tool_api=False,
-                tool_side_compact=False,
-                inner_tick_turn=True,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _persona_system_messages(
-                bundle=self.bundle,
-                context=self.context,
-                inner_tick_turn=True,
-                skip_memory_blocks=False,
-                include_significance_perception_slice=False,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _output_system_messages(
-                inner_tick_turn=True,
-                tick_proactive=True,
-                tools_on=False,
-                tool_side_compact=False,
-                async_foreground_chat_stack=False,
-                interactive_bootstrap_active=False,
-                include_significance_perception_slice=False,
-                chat_branch_no_tool_api=False,
-            )
+        extend_settled_inner_tick_chat_core_system_slices(
+            out,
+            bundle=self.bundle,
+            context=self.context,
         )
         return out
 

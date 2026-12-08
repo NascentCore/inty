@@ -68,25 +68,28 @@ def companion_runtime_config_fingerprint() -> str:
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:32]
 
 
-def companion_config_for_resolved_model(
-    resolved_chat_model: GenAIModel,
-    resolved_tool_model: GenAIModel,
-) -> CompanionConfig:
-    """Assemble ``CompanionConfig`` from global harness yaml and resolved chat/tool models."""
-    cfg = global_config_loaded_from_config_yaml
-    harness = cfg.agent.companion_harness
-    api_key = cfg.agent.chat_llm_api_key or cfg.agent.api_key
+def _async_chat_front_timeout_sec_from_env() -> float:
     timeout_raw = os.getenv(
         "INTY_V2_PROTO_ASYNC_CHAT_FRONT_TIMEOUT_SEC",
         "600",
     ).strip()
     try:
-        async_chat_timeout = float(timeout_raw) if timeout_raw else 600.0
+        return float(timeout_raw) if timeout_raw else 600.0
     except ValueError:
-        async_chat_timeout = 600.0
+        return 600.0
+
+
+def _companion_llm_config_for_resolved_models(
+    resolved_chat_model: GenAIModel,
+    resolved_tool_model: GenAIModel,
+) -> CompanionLLMConfig:
+    """Build ``CompanionLLMConfig`` from yaml agent keys and resolved chat/tool models."""
+    cfg = global_config_loaded_from_config_yaml
+    api_key = cfg.agent.chat_llm_api_key or cfg.agent.api_key
+    async_chat_timeout = _async_chat_front_timeout_sec_from_env()
     chat_m = resolved_chat_model
     tool_m = resolved_tool_model
-    llm = CompanionLLMConfig(
+    return CompanionLLMConfig(
         api_key=api_key,
         api_base=cfg.agent.chat_llm_base_url or cfg.agent.base_url,
         default_model=chat_m,
@@ -97,6 +100,19 @@ def companion_config_for_resolved_model(
         user_model=chat_m,
         soul_model=chat_m,
         async_chat_front_timeout_sec=async_chat_timeout,
+    )
+
+
+def companion_config_for_resolved_model(
+    resolved_chat_model: GenAIModel,
+    resolved_tool_model: GenAIModel,
+) -> CompanionConfig:
+    """Assemble ``CompanionConfig`` from global harness yaml and resolved chat/tool models."""
+    cfg = global_config_loaded_from_config_yaml
+    harness = cfg.agent.companion_harness
+    llm = _companion_llm_config_for_resolved_models(
+        resolved_chat_model,
+        resolved_tool_model,
     )
     tc_raw = harness.transcript.compaction
     transcript_compaction = (
