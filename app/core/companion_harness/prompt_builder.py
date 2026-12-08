@@ -64,6 +64,7 @@ from app.core.companion_harness.prompting.system_messages import (
     _system_message,
     append_profile_collection_system_messages,
     build_system_messages_for_tool_track,
+    extend_settled_inner_tick_chat_core_system_slices,
 )
 from app.core.companion_harness.prompting.tracks import (
     _capability_bootstrap_single_llm_system_messages,
@@ -522,39 +523,10 @@ class PromptBuilder:
         self,
     ) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
-        out.extend(_doctrine_system_messages())
-        out.extend(_auxiliary_system_messages())
-        out.extend(
-            _capability_system_messages(
-                bundle=self.bundle,
-                tools_on=False,
-                chat_branch_no_tool_api=False,
-                tool_side_compact=False,
-                inner_tick_turn=True,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _persona_system_messages(
-                bundle=self.bundle,
-                context=self.context,
-                inner_tick_turn=True,
-                skip_memory_blocks=False,
-                include_significance_perception_slice=False,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _output_system_messages(
-                inner_tick_turn=True,
-                tick_proactive=True,
-                tools_on=False,
-                tool_side_compact=False,
-                async_foreground_chat_stack=False,
-                interactive_bootstrap_active=False,
-                include_significance_perception_slice=False,
-                chat_branch_no_tool_api=False,
-            )
+        extend_settled_inner_tick_chat_core_system_slices(
+            out,
+            bundle=self.bundle,
+            context=self.context,
         )
         return out
 

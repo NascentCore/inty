@@ -969,6 +969,49 @@ def append_profile_collection_system_messages(
     return out
 
 
+def extend_settled_inner_tick_chat_core_system_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> None:
+    """Append doctrine→capability→persona→output for settled proactive/scheduled inner-tick chat."""
+    out.extend(_doctrine_system_messages())
+    out.extend(_auxiliary_system_messages())
+    out.extend(
+        _capability_system_messages(
+            bundle=bundle,
+            tools_on=False,
+            chat_branch_no_tool_api=False,
+            tool_side_compact=False,
+            inner_tick_turn=True,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _persona_system_messages(
+            bundle=bundle,
+            context=context,
+            inner_tick_turn=True,
+            skip_memory_blocks=False,
+            include_significance_perception_slice=False,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _output_system_messages(
+            inner_tick_turn=True,
+            tick_proactive=True,
+            tools_on=False,
+            tool_side_compact=False,
+            async_foreground_chat_stack=False,
+            interactive_bootstrap_active=False,
+            include_significance_perception_slice=False,
+            chat_branch_no_tool_api=False,
+        )
+    )
+
+
 def _extend_tool_side_static_system_slices(
     out: list[dict[str, Any]],
     *,

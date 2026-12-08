@@ -524,13 +524,12 @@ class _PromptBundleLoadedMemDocs:
     daily_md: str
 
 
-def _load_prompt_bundle_memdocs_from_store(
+def _read_prompt_bundle_memdoc_slices_from_store(
     store: MemoryStore,
     *,
     meta: ContextMeta,
 ) -> _PromptBundleLoadedMemDocs:
-    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
-    ensure_template_seeded_core_documents_in_store(store)
+    """Load MemDoc bodies for ``PromptBundle`` after template seeding."""
     day = local_date_str()
     memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
         store,
@@ -566,6 +565,16 @@ def _load_prompt_bundle_memdocs_from_store(
         output_format_im_dm_md=output_format_im_dm_md,
         daily_md=daily_md,
     )
+
+
+def _load_prompt_bundle_memdocs_from_store(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+) -> _PromptBundleLoadedMemDocs:
+    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
+    ensure_template_seeded_core_documents_in_store(store)
+    return _read_prompt_bundle_memdoc_slices_from_store(store, meta=meta)
 
 
 def load_prompt_bundle(

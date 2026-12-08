@@ -177,6 +177,41 @@ def _log_dreaming_batch_observed(
     )
 
 
+def _dreaming_batch_langsmith_parent_id_pair(
+    langsmith_root_run: Any | None,
+) -> tuple[str, str]:
+    from app.core.companion_harness.companion.llm_chat_runtime import (
+        companion_turn_langsmith_parent_run_id_str,
+        companion_turn_langsmith_parent_trace_id_str,
+    )
+
+    ls_trace_id = companion_turn_langsmith_parent_trace_id_str(langsmith_root_run)
+    ls_run_id = companion_turn_langsmith_parent_run_id_str(langsmith_root_run)
+    return ls_trace_id, ls_run_id
+
+
+def _persist_dreaming_batch_runtime_event_record(
+    *,
+    session: CompanionSession,
+    inty_trace_id: str,
+    outcome: DreamingBatchOutcome,
+    candidate: DreamingCandidate,
+    ls_trace_id: str,
+    ls_run_id: str,
+) -> None:
+    append_runtime_event(
+        session.store,
+        build_inner_tick_dreaming_runtime_event_record(
+            session=session,
+            inty_trace_id=inty_trace_id,
+            outcome=outcome,
+            candidate=candidate,
+            langsmith_trace_id=ls_trace_id,
+            langsmith_run_id=ls_run_id,
+        ),
+    )
+
+
 def record_dreaming_batch_observability(
     *,
     session: CompanionSession,
@@ -188,25 +223,16 @@ def record_dreaming_batch_observability(
 ) -> None:
     """Persist runtime event and close LangSmith parent for one dreaming batch."""
     assert batch_error is None or outcome == DreamingBatchOutcome.BATCH_FAILED
-    from app.core.companion_harness.companion.llm_chat_runtime import (
-        companion_turn_langsmith_parent_run_id_str,
-        companion_turn_langsmith_parent_trace_id_str,
-    )
-
-    ls_trace_id = companion_turn_langsmith_parent_trace_id_str(
+    ls_trace_id, ls_run_id = _dreaming_batch_langsmith_parent_id_pair(
         langsmith_root_run
     )
-    ls_run_id = companion_turn_langsmith_parent_run_id_str(langsmith_root_run)
-    append_runtime_event(
-        session.store,
-        build_inner_tick_dreaming_runtime_event_record(
-            session=session,
-            inty_trace_id=inty_trace_id,
-            outcome=outcome,
-            candidate=candidate,
-            langsmith_trace_id=ls_trace_id,
-            langsmith_run_id=ls_run_id,
-        ),
+    _persist_dreaming_batch_runtime_event_record(
+        session=session,
+        inty_trace_id=inty_trace_id,
+        outcome=outcome,
+        candidate=candidate,
+        ls_trace_id=ls_trace_id,
+        ls_run_id=ls_run_id,
     )
     _end_dreaming_batch_langsmith_parent_run(
         langsmith_root_run=langsmith_root_run,

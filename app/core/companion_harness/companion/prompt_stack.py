@@ -22,7 +22,7 @@ prompt slices; user never sees sub-agent directly (epic #3700).
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Never
 
 from app.core.companion_harness.tools.companion_tool_runtime import (
     build_openai_bootstrap_track_tools,
@@ -153,6 +153,18 @@ def companion_tools_for_turn(
     return tools_for_turn
 
 
+def _raise_misrouted_companion_system_messages_core(
+    track: CompanionTurnTrack,
+    *,
+    route_label: str,
+) -> Never:
+    """Fail fast when legacy ``companion_system_messages_for_track`` is used on pipeline-only tracks."""
+    raise RuntimeError(
+        f"{track.name} system messages must be composed via "
+        f"{route_label} (turn_pipeline)"
+    )
+
+
 def _companion_system_messages_core_for_track(
     *,
     store: MemoryStore,
@@ -162,20 +174,14 @@ def _companion_system_messages_core_for_track(
 ) -> list[dict[str, Any]]:
     """Track-specific system stack before runtime channel clauses."""
     match track:
-        case CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING:
-            raise RuntimeError(
-                "IMPLICIT_SIGN_ON_GREETING system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT:
-            raise RuntimeError(
-                "INNER_TICK_PROACTIVE_CHAT system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
-            )
-        case CompanionTurnTrack.INNER_TICK_SCHEDULED:
-            raise RuntimeError(
-                "INNER_TICK_SCHEDULED system messages must be composed via "
-                "TrackPromptComposer.system_dicts_for_track (turn_pipeline)"
+        case (
+            CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING
+            | CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT
+            | CompanionTurnTrack.INNER_TICK_SCHEDULED
+        ):
+            _raise_misrouted_companion_system_messages_core(
+                track,
+                route_label="TrackPromptComposer.system_dicts_for_track",
             )
         case (
             CompanionTurnTrack.INNER_TICK_MONOLOG
@@ -188,9 +194,9 @@ def _companion_system_messages_core_for_track(
                 store=store,
             )
         case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
-            raise RuntimeError(
-                "USER_CHAT_BOOTSTRAP system messages must be composed via "
-                "PromptBuilder.bootstrap_turn_system_dicts (turn_pipeline)"
+            _raise_misrouted_companion_system_messages_core(
+                track,
+                route_label="PromptBuilder.bootstrap_turn_system_dicts",
             )
         case CompanionTurnTrack.USER_CHAT:
             return build_settled_user_turn_dual_chat_leg_system_messages(

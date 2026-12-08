@@ -255,28 +255,25 @@ class _TurnToolsSystemResolve:
     system_messages: list[dict[str, Any]]
 
 
-def _proactive_inner_tick_track_tools_and_system_messages(
+def _proactive_inner_tick_track_system_dicts(
     *,
     store: MemoryStore,
     loaded_state: CompanionTurnLoadedState,
-    tail_user_messages: tuple[TurnTailUserMessage, ...],
     track: CompanionTurnTrack,
-    implicit_sign_on_turn: bool,
     runtime_context: TurnRuntimeContext,
-) -> _TurnToolsSystemResolve:
-    """Greeting / proactive inner-tick tracks use ``TrackPromptComposer`` (not legacy stack)."""
+) -> list[dict[str, Any]]:
+    """System prefix for greeting / proactive / scheduled via ``TrackPromptComposer``."""
     from app.core.companion_harness.prompting.compose_context import (
         build_turn_compose_context,
     )
     from app.core.companion_harness.prompting.leg_kind import PromptLegKind
-    from app.core.companion_harness.prompting.track_composer import (
-        TrackPromptComposer,
-    )
     from app.core.companion_harness.prompting.phase import (
         resolve_phase_for_compose,
     )
+    from app.core.companion_harness.prompting.track_composer import (
+        TrackPromptComposer,
+    )
 
-    assert tail_user_messages
     turn_ctx = build_turn_compose_context(
         bundle=loaded_state.bundle,
         context_meta=loaded_state.context,
@@ -288,9 +285,25 @@ def _proactive_inner_tick_track_tools_and_system_messages(
         ai_private_text="",
         proactive_life_currents_block=None,
     )
-    system_messages = TrackPromptComposer().system_dicts_for_track(
-        track,
-        turn_ctx,
+    return TrackPromptComposer().system_dicts_for_track(track, turn_ctx)
+
+
+def _proactive_inner_tick_track_tools_and_system_messages(
+    *,
+    store: MemoryStore,
+    loaded_state: CompanionTurnLoadedState,
+    tail_user_messages: tuple[TurnTailUserMessage, ...],
+    track: CompanionTurnTrack,
+    implicit_sign_on_turn: bool,
+    runtime_context: TurnRuntimeContext,
+) -> _TurnToolsSystemResolve:
+    """Greeting / proactive inner-tick tracks use ``TrackPromptComposer`` (not legacy stack)."""
+    assert tail_user_messages
+    system_messages = _proactive_inner_tick_track_system_dicts(
+        store=store,
+        loaded_state=loaded_state,
+        track=track,
+        runtime_context=runtime_context,
     )
     tools_for_turn = companion_tools_for_turn(
         track=track,
