@@ -709,6 +709,6 @@ Open PRs checked: #4175 (`cursor/agent-maintenance-tasks-dec07-668`), #4172 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec08-671`)
 
-- [ ] **HYGIENE-2026-671** `companion/test_schedule_queue.py`: ruff I001 import sorting.
-- [ ] **HYGIENE-2026-672** `test_prompt_builder.py`: ruff I001 import sorting.
-- [ ] **HYGIENE-2026-673** `companion/companion_scripted_llm.py`: ruff I001 import sorting.
+- [x] **HYGIENE-2026-671** `companion/test_schedule_queue.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec08-671` / pull/4178.
+- [x] **HYGIENE-2026-672** `test_prompt_builder.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec08-671` / pull/4178.
+- [x] **HYGIENE-2026-673** `companion/companion_scripted_llm.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec08-671` / pull/4178.
