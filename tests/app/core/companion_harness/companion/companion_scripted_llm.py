@@ -15,10 +15,10 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.agentic_companion.turn import (
     InjectedCompanionRuntime,
 )
+from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.companion_harness.companion.manager import (
     CompanionConfig,
     CompanionManager,
@@ -323,12 +323,12 @@ def companion_llm_client_with_scripted_transport(
     """Return real LlmClient with one shared FakeOpenAI on all sync+async routes."""
     client = LlmClient(config)
     fake = FakeOpenAI(script=script)
-    client._client = fake  # noqa: SLF001
-    client._client_dual_chat = fake  # noqa: SLF001
-    client._client_dual_tool = fake  # noqa: SLF001
-    client._client_inner_tick = fake  # noqa: SLF001
+    client._client = fake
+    client._client_dual_chat = fake
+    client._client_dual_tool = fake
+    client._client_inner_tick = fake
     async_client = client.async_llm_client
-    async_client._async_client = fake.async_client  # noqa: SLF001
+    async_client._async_client = fake.async_client
     return client, fake
 
 
@@ -405,10 +405,10 @@ def scripted_tool_background_done_rows(
 
 def assert_all_routes_share_fake(client: LlmClient, fake: FakeOpenAI) -> None:
     """Assert every route slot points at the same scripted FakeOpenAI instance."""
-    assert client._client is fake  # noqa: SLF001
-    assert client._client_dual_chat is fake  # noqa: SLF001
-    assert client._client_dual_tool is fake  # noqa: SLF001
-    assert client._client_inner_tick is fake  # noqa: SLF001
+    assert client._client is fake
+    assert client._client_dual_chat is fake
+    assert client._client_dual_tool is fake
+    assert client._client_inner_tick is fake
     assert (
         client.async_llm_client._async_client is fake.async_client
-    )  # noqa: SLF001
+    )
