@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from app.core.companion_harness.memory.memory_store import MemoryStore
-from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.schedule_queue import (
     _schedule_document_rel,
     add_schedule_task,
     mark_task_fired,
     next_due_task_for_execution,
 )
+from app.core.companion_harness.companion.scope import CompanionScope
+from app.core.companion_harness.memory.memory_store import MemoryStore
 
 
 def _store(tmp: Path):
