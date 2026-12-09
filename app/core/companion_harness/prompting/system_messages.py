@@ -969,6 +969,17 @@ def append_profile_collection_system_messages(
     return out
 
 
+def _extend_doctrine_and_optional_auxiliary_slices(
+    out: list[dict[str, Any]],
+    *,
+    include_auxiliary: bool,
+) -> None:
+    """Append invariant doctrine slices and optionally auxiliary static slices."""
+    out.extend(_doctrine_system_messages())
+    if include_auxiliary:
+        out.extend(_auxiliary_system_messages())
+
+
 def extend_settled_inner_tick_chat_core_system_slices(
     out: list[dict[str, Any]],
     *,
@@ -976,8 +987,10 @@ def extend_settled_inner_tick_chat_core_system_slices(
     context: ContextMeta,
 ) -> None:
     """Append doctrine→capability→persona→output for settled proactive/scheduled inner-tick chat."""
-    out.extend(_doctrine_system_messages())
-    out.extend(_auxiliary_system_messages())
+    _extend_doctrine_and_optional_auxiliary_slices(
+        out,
+        include_auxiliary=True,
+    )
     out.extend(
         _capability_system_messages(
             bundle=bundle,
@@ -1022,9 +1035,10 @@ def _extend_tool_side_static_system_slices(
     include_auxiliary: bool,
 ) -> None:
     """Append doctrine→capability→persona→output slices for tool-side static stacks."""
-    out.extend(_doctrine_system_messages())
-    if include_auxiliary:
-        out.extend(_auxiliary_system_messages())
+    _extend_doctrine_and_optional_auxiliary_slices(
+        out,
+        include_auxiliary=include_auxiliary,
+    )
     out.extend(
         _capability_system_messages(
             bundle=bundle,

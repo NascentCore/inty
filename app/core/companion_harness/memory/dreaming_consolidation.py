@@ -938,6 +938,49 @@ def _one_shot_dreaming_curator_llm_round(
     return any_curation
 
 
+def _log_one_shot_dreaming_consolidation_start(
+    *,
+    ws: str,
+    row_count: int,
+    curator_input: DreamingCuratorInput,
+) -> None:
+    logger.info(
+        "dreaming_consolidation one_shot start ws={} rows={} paths={} chars={}",
+        ws,
+        row_count,
+        len(curator_input.required_paths),
+        len(curator_input.transcript_block),
+    )
+
+
+def _run_one_shot_dreaming_curation_phases(
+    store: MemoryStore,
+    curator_input: DreamingCuratorInput,
+    llm_client: LlmClient,
+    complete_fn: Callable[[list[dict[str, Any]], str], str],
+    *,
+    langsmith_extra: dict[str, Any],
+    tool_bg_idle_event: Event,
+    ws: str,
+) -> bool:
+    """One-shot curator LLM round plus optional living-sphere compaction."""
+    any_curation = _one_shot_dreaming_curator_llm_round(
+        store,
+        curator_input,
+        llm_client,
+        langsmith_extra,
+        ws,
+    )
+    if _maybe_compact_living_sphere_during_dreaming(
+        store,
+        complete_fn,
+        tool_bg_idle_event=tool_bg_idle_event,
+        ws=ws,
+    ):
+        any_curation = True
+    return any_curation
+
+
 def _consolidate_memory_one_shot(
     store: MemoryStore,
     rows: list[ChatMessage],
@@ -952,30 +995,20 @@ def _consolidate_memory_one_shot(
     t_all = time.perf_counter()
     ws = store.scope.registry_key()
     curator_input = _build_dreaming_curator_input(store, rows)
-    logger.info(
-        "dreaming_consolidation one_shot start ws={} rows={} paths={} chars={}",
-        ws,
-        len(rows),
-        len(curator_input.required_paths),
-        len(curator_input.transcript_block),
+    _log_one_shot_dreaming_consolidation_start(
+        ws=ws,
+        row_count=len(rows),
+        curator_input=curator_input,
     )
-
-    any_curation = _one_shot_dreaming_curator_llm_round(
+    any_curation = _run_one_shot_dreaming_curation_phases(
         store,
         curator_input,
         llm_client,
-        langsmith_extra,
-        ws,
-    )
-
-    if _maybe_compact_living_sphere_during_dreaming(
-        store,
         complete_fn,
+        langsmith_extra=langsmith_extra,
         tool_bg_idle_event=tool_bg_idle_event,
         ws=ws,
-    ):
-        any_curation = True
-
+    )
     logger.info(
         "dreaming_consolidation done total_ms={:.0f} ws={} curated={}",
         (time.perf_counter() - t_all) * 1000.0,
