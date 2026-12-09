@@ -709,6 +709,6 @@ Open PRs checked: #4178 (`cursor/agent-maintenance-tasks-dec08-671`), #4175 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec09-674`)
 
-- [ ] **HYGIENE-2026-674** `companion/turn.py`: ruff I001 import sorting.
-- [ ] **HYGIENE-2026-675** `companion/turn_pipeline.py`: ruff I001 import sorting (top-level + inline import block).
-- [ ] **HYGIENE-2026-676** `memory/client_time_from_memory_store.py`: ruff I001 import sorting.
+- [x] **HYGIENE-2026-674** `companion/turn.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec09-674` / pull/4181.
+- [x] **HYGIENE-2026-675** `companion/turn_pipeline.py`: ruff I001 import sorting (top-level + inline import block). Fixed in `cursor/agent-maintenance-tasks-dec09-674` / pull/4181.
+- [x] **HYGIENE-2026-676** `memory/client_time_from_memory_store.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec09-674` / pull/4181.
