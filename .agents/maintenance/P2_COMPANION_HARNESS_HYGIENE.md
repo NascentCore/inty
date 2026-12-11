@@ -721,6 +721,6 @@ Open PRs checked: #4184 (`cursor/agent-maintenance-tasks-dec10-677`), #4181 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec11-680`)
 
-- [ ] **HYGIENE-2026-680** `companion/test_bootstrap.py`: ruff I001 import sorting.
-- [ ] **HYGIENE-2026-681** `prompting/test_projection_stubs.py`: ruff I001 import sorting.
-- [ ] **HYGIENE-2026-682** `loop/test_chat_only_prompt_plan.py`: ruff I001 import sorting.
+- [x] **HYGIENE-2026-680** `companion/test_bootstrap.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec11-680` / pull/4187.
+- [x] **HYGIENE-2026-681** `prompting/test_projection_stubs.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec11-680` / pull/4187.
+- [x] **HYGIENE-2026-682** `loop/test_chat_only_prompt_plan.py`: ruff I001 import sorting. Fixed in `cursor/agent-maintenance-tasks-dec11-680` / pull/4187.
