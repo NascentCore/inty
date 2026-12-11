@@ -352,28 +352,28 @@ def _tool_bg_initial_completion_for_tool_choice(
     )
 
 
-def _initial_tool_bg_completion_with_fallbacks(
+def _tool_bg_initial_completion_tool_choice_attempts(
+    force_tools: bool,
+) -> list[str | None]:
+    attempts: list[str | None] = []
+    if force_tools:
+        attempts.append("required")
+    attempts.append(None)
+    return attempts
+
+
+def _run_tool_bg_initial_completion_tool_choice_attempts(
     client: Any,
     chat_completion_sync: ChatCompletionsSyncPort,
     *,
     model: str,
     messages_payload: list[dict[str, Any]],
     tools: list[Any],
-    force_tools: bool,
+    tool_choice_attempts: list[str | None],
     langsmith_slice: CompanionTurnLangsmithSlice,
 ) -> tuple[Any, _InitialToolBgCompletionMeta]:
-    """
-    First tool_background completion (no response_format; tools may use tool_choice fallbacks).
-
-    Returns (response, meta for last_chat_completion_request snapshot).
-    """
-    attempts: list[str | None] = []
-    if force_tools:
-        attempts.append("required")
-    attempts.append(None)
-
     last_br: BadRequestError | None = None
-    for tc in attempts:
+    for tc in tool_choice_attempts:
         try:
             resp = _tool_bg_initial_completion_for_tool_choice(
                 client,
@@ -397,6 +397,33 @@ def _initial_tool_bg_completion_with_fallbacks(
     if last_br is not None:
         raise last_br
     raise RuntimeError("tool_background initial completion: empty attempts")
+
+
+def _initial_tool_bg_completion_with_fallbacks(
+    client: Any,
+    chat_completion_sync: ChatCompletionsSyncPort,
+    *,
+    model: str,
+    messages_payload: list[dict[str, Any]],
+    tools: list[Any],
+    force_tools: bool,
+    langsmith_slice: CompanionTurnLangsmithSlice,
+) -> tuple[Any, _InitialToolBgCompletionMeta]:
+    """
+    First tool_background completion (no response_format; tools may use tool_choice fallbacks).
+
+    Returns (response, meta for last_chat_completion_request snapshot).
+    """
+    attempts = _tool_bg_initial_completion_tool_choice_attempts(force_tools)
+    return _run_tool_bg_initial_completion_tool_choice_attempts(
+        client,
+        chat_completion_sync,
+        model=model,
+        messages_payload=messages_payload,
+        tools=tools,
+        tool_choice_attempts=attempts,
+        langsmith_slice=langsmith_slice,
+    )
 
 
 def _openai_messages_payload(

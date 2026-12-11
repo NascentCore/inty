@@ -425,6 +425,45 @@ async def _emit_prompt_plan_interim_output_if_needed(
     )
 
 
+def _warn_prompt_plan_missing_visible_text_with_tool_calls(
+    *,
+    message: Any,
+    trace_id: str,
+    round_index: int,
+) -> None:
+    if not _prompt_plan_message_had_tool_calls(message):
+        return
+    logger.warning(
+        "in_turn_visible_text_missing trace_id={} round_index={}",
+        trace_id,
+        round_index,
+    )
+
+
+def _append_prompt_plan_interim_transcript_and_update_state(
+    *,
+    message: Any,
+    store: MemoryStore,
+    transcript_rel: str,
+    body: str,
+    trace_id: str,
+    user_msg_uuid: str,
+    state: _PromptPlanInterimPersistState,
+) -> tuple[str, bool]:
+    had_tool_calls = _prompt_plan_message_had_tool_calls(message)
+    assistant_msg_uuid = _append_prompt_plan_interim_assistant_transcript(
+        store=store,
+        transcript_rel=transcript_rel,
+        body=body,
+        trace_id=trace_id,
+        user_msg_uuid=user_msg_uuid,
+    )
+    state.last_interim_assistant_msg_uuid = assistant_msg_uuid
+    if not had_tool_calls:
+        state.skip_final_transcript_assistant_row = True
+    return assistant_msg_uuid, had_tool_calls
+
+
 async def _persist_prompt_plan_interim_assistant(
     message: Any,
     *,
@@ -441,24 +480,23 @@ async def _persist_prompt_plan_interim_assistant(
     state.round_index += 1
     body = resolve_in_turn_assistant_visible_text(message)
     if body is None:
-        if _prompt_plan_message_had_tool_calls(message):
-            logger.warning(
-                "in_turn_visible_text_missing trace_id={} round_index={}",
-                trace_id,
-                state.round_index,
-            )
+        _warn_prompt_plan_missing_visible_text_with_tool_calls(
+            message=message,
+            trace_id=trace_id,
+            round_index=state.round_index,
+        )
         return
-    had_tool_calls = _prompt_plan_message_had_tool_calls(message)
-    assistant_msg_uuid = _append_prompt_plan_interim_assistant_transcript(
-        store=store,
-        transcript_rel=transcript_rel,
-        body=body,
-        trace_id=trace_id,
-        user_msg_uuid=user_msg_uuid,
+    assistant_msg_uuid, had_tool_calls = (
+        _append_prompt_plan_interim_transcript_and_update_state(
+            message=message,
+            store=store,
+            transcript_rel=transcript_rel,
+            body=body,
+            trace_id=trace_id,
+            user_msg_uuid=user_msg_uuid,
+            state=state,
+        )
     )
-    state.last_interim_assistant_msg_uuid = assistant_msg_uuid
-    if not had_tool_calls:
-        state.skip_final_transcript_assistant_row = True
     await _emit_prompt_plan_interim_output_if_needed(
         interim_output_sink=interim_output_sink,
         emit_every_round=emit_every_round,
