@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from types import SimpleNamespace
-
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -17,6 +16,8 @@ from app.core.agentic_companion.output_queue import (
     OutputQueue,
 )
 from app.core.agentic_companion.types import (
+    OutputMessageKind,
+    WireAssistantSource,
     synthetic_user_message_batch,
 )
 from app.core.companion_harness.companion.dual_llm_chat_branch_envelope import (
@@ -44,25 +45,21 @@ from app.core.companion_harness.loop.agentic_loop import (
     _run_chat_only_prompt_plan,
     _UserVisibleOutputAppender,
 )
-from tests.app.core.companion_harness.loop.context_builder_test_support import (
-    loop_execution_for_track,
-)
 from app.core.companion_harness.loop.context import (
     build_implicit_sign_on_greeting_loop_context,
     build_inner_tick_chat_only_loop_context,
     build_inner_tick_tool_loop_context,
 )
-from app.core.companion_harness.prompting.track_composer import (
-    TrackPromptComposer,
-)
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_JSONL_REL,
 )
+from app.core.companion_harness.prompting.track_composer import (
+    TrackPromptComposer,
+)
 from app.core.llms.client import LLM_SCENE_CHAT, LLM_SCENE_INNER_TICK
-from app.core.agentic_companion.types import (
-    OutputMessageKind,
-    WireAssistantSource,
+from tests.app.core.companion_harness.loop.context_builder_test_support import (
+    loop_execution_for_track,
 )
 
 
