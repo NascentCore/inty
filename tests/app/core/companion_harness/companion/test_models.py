@@ -23,10 +23,12 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     USER_MD_REL,
 )
 from app.core.companion_harness.memory.memory_store_scope import (
+    DEFAULT_MEMORY_STORE_SCOPE_PATHS,
     load_template_seed_text,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.models import (
+    CompanionTurnTrack,
     TRANSCRIPT_WINDOW_MAX_MESSAGES,
     AI_PRIVATE_SPLICE_MANIFEST_SOURCE,
     ChatMessage,
@@ -39,6 +41,7 @@ from app.core.companion_harness.companion.models import (
     load_transcript_projection_from_store,
     load_transcript_text,
     transcript_for_llm_turn,
+    transcript_relative_path_for_turn_persistence,
     transcript_rows_user_visible,
     transcript_without_trailing_presence_signals,
 )
@@ -196,6 +199,33 @@ def test_load_prompt_bundle_loads_output_format_from_package_template(
     expected = load_template_seed_text(OUTPUT_FORMAT_IM_DM_MD_REL).strip()
     assert bundle.output_format_im_dm_md == expected
     assert "Output format" in bundle.output_format_im_dm_md
+
+
+def test_transcript_relative_path_for_turn_persistence_matches_scope_accessors() -> (
+    None
+):
+    p = DEFAULT_MEMORY_STORE_SCOPE_PATHS
+    main_tracks = (
+        CompanionTurnTrack.USER_CHAT,
+        CompanionTurnTrack.USER_CHAT_BOOTSTRAP,
+        CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING,
+        CompanionTurnTrack.INNER_TICK_PROACTIVE_CHAT,
+        CompanionTurnTrack.INNER_TICK_SCHEDULED,
+    )
+    inner_tracks = (
+        CompanionTurnTrack.INNER_TICK_MONOLOG,
+        CompanionTurnTrack.INNER_TICK_AUTONOMY,
+    )
+    for track in main_tracks:
+        assert (
+            transcript_relative_path_for_turn_persistence(track=track)
+            == p.transcript
+        )
+    for track in inner_tracks:
+        assert (
+            transcript_relative_path_for_turn_persistence(track=track)
+            == p.transcript_inner_tick
+        )
 
 
 def test_context_meta_defaults() -> None:

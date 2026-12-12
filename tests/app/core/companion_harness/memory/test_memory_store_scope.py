@@ -183,6 +183,11 @@ def test_doctrine_prompt_seed_getters_match_load_template_seed_text() -> None:
     ).strip()
 
 
+def test_core_companion_template_seed_files_load_via_canonical_rel_paths() -> None:
+    for rel in _CORE_COMPANION_TEMPLATE_REL_PATHS:
+        assert load_template_seed_text(rel).strip()
+
+
 def test_package_prompt_seed_files_load_via_canonical_rel_paths() -> None:
     for rel in (
         ABOUT_MD_REL,
@@ -232,6 +237,20 @@ def test_is_scope_initialized_in_store_complete(tmp_path: Path) -> None:
     ):
         store.write_document(name, "ok\n")
     assert is_scope_initialized_in_store(store) is True
+
+
+def test_ensure_minimal_documents_seeds_core_templates_from_package(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "core_seed"
+    root.mkdir()
+    store = MemoryStore(
+        scope=CompanionScope("mss", "a", str(root.resolve()) + "-core-seed"),
+        repository=None,
+    )
+    ensure_minimal_documents_in_store(store)
+    for rel in _CORE_COMPANION_TEMPLATE_REL_PATHS:
+        assert store.read_document(rel) == load_template_seed_text(rel)
 
 
 def test_ensure_minimal_documents_in_store(tmp_path: Path) -> None:

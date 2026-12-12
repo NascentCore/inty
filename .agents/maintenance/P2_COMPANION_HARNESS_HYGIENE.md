@@ -700,3 +700,15 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-12 scan (cron)
+
+Source: open PR overlap check (#3834 Phase 2 TrackSystemRecipe, #3837 long-term user simulator, #4189 #3835 refactor — no harness hygiene overlap); ruff UP017/UP035/UP041/F401/F841 + vulture `--min-confidence 80` clean; follow-up — core template seed smoke via `load_template_seed_text`, `ensure_minimal_documents_in_store` canonical seed parity, `transcript_relative_path_for_turn_persistence` lacks `MemoryStoreScopePaths` assertions.
+
+Open PRs checked: #3834, #3837, #4189 — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-cron-dec12`)
+
+- [x] **HYGIENE-2026-182** `memory/test_memory_store_scope.py` — smoke `load_template_seed_text` for all `_CORE_COMPANION_TEMPLATE_REL_PATHS` rel constants. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
+- [x] **HYGIENE-2026-183** `memory/test_memory_store_scope.py` — assert `ensure_minimal_documents_in_store` seeds each core template body from `load_template_seed_text`. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
+- [x] **HYGIENE-2026-184** `companion/test_models.py` — assert `transcript_relative_path_for_turn_persistence` tracks use `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
