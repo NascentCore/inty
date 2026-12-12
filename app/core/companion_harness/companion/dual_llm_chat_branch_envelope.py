@@ -53,10 +53,8 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
-from unittest.mock import Base as _UnittestMockBase
 
 from loguru import logger
 from pydantic import (
@@ -66,7 +64,10 @@ from pydantic import (
     ValidationError,
     field_validator,
 )
-from pydantic_core import PydanticSerializationError
+from app.core.companion_harness.companion.llm_message_text_candidates import (
+    llm_message_content_and_reasoning_candidate_texts,
+    message_field,
+)
 
 _MARKDOWN_JSON_FENCE_RE = re.compile(
     r"^\s*```(?:json)?\s*\r?\n?(.*?)\r?\n?```\s*$",
@@ -246,67 +247,15 @@ class DualLlmChatBranchSplit:
     turn_recall: str | None = None
 
 
-def _message_field(message: Any, field_name: str) -> Any:
-    if isinstance(message, Mapping):
-        return message.get(field_name)
-    return getattr(message, field_name, None)
-
-
-def _string_candidates_from_value(value: Any) -> list[str]:
-    if isinstance(value, _UnittestMockBase):
-        return []
-    if isinstance(value, str):
-        return [value] if value.strip() else []
-    if isinstance(value, Mapping):
-        out: list[str] = []
-        for key in ("content", "text", "summary"):
-            out.extend(_string_candidates_from_value(value.get(key)))
-        return out
-    if isinstance(value, (list, tuple)):
-        out: list[str] = []
-        for item in value:
-            out.extend(_string_candidates_from_value(item))
-        return out
-    dump = getattr(value, "model_dump", None)
-    if callable(dump):
-        try:
-            return _string_candidates_from_value(dump())
-        except (PydanticSerializationError, TypeError, ValueError) as exc:
-            logger.warning(
-                "dual_llm_envelope_candidate_model_dump_failed value_type={} err={}",
-                type(value).__name__,
-                exc,
-            )
-            return []
-    out: list[str] = []
-    for key in ("content", "text", "summary"):
-        attr = getattr(value, key, None)
-        if isinstance(attr, str):
-            out.extend(_string_candidates_from_value(attr))
-    if out:
-        return out
-    return []
-
-
-def _dual_llm_message_candidate_texts(message: Any) -> list[str]:
-    content_candidates = _string_candidates_from_value(
-        _message_field(message, "content")
-    )
-    reasoning_candidates = [
-        *_string_candidates_from_value(_message_field(message, "reasoning")),
-        *_string_candidates_from_value(
-            _message_field(message, "reasoning_details")
-        ),
-    ]
-    return [*content_candidates, *reasoning_candidates]
-
-
 def parse_dual_llm_chat_envelope_from_message(
     message: Any,
 ) -> DualLlmChatBranchEnvelope | None:
     """Parse the envelope from content first, then provider reasoning side channels."""
 
-    for raw in _dual_llm_message_candidate_texts(message):
+    for raw in llm_message_content_and_reasoning_candidate_texts(
+        message,
+        model_dump_log_context="dual_llm_envelope",
+    ):
         env = parse_dual_llm_chat_envelope_json(raw)
         if env is not None:
             return env
@@ -336,7 +285,7 @@ def split_dual_llm_chat_branch_message(message: Any) -> DualLlmChatBranchSplit:
             output_to_user=env.output_to_user,
             turn_recall=turn_recall_from_envelope(env),
         )
-    content = _message_field(message, "content")
+    content = message_field(message, "content")
     raw = content if isinstance(content, str) else ""
     return DualLlmChatBranchSplit(
         visible_text=(raw or "").strip(),
