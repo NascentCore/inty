@@ -709,6 +709,6 @@ Open PRs checked: #3834, #3837, #4189 — no overlap with tasks below.
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-cron-dec12`)
 
-- [ ] **HYGIENE-2026-182** `memory/test_memory_store_scope.py` — smoke `load_template_seed_text` for all `_CORE_COMPANION_TEMPLATE_REL_PATHS` rel constants.
-- [ ] **HYGIENE-2026-183** `memory/test_memory_store_scope.py` — assert `ensure_minimal_documents_in_store` seeds each core template body from `load_template_seed_text`.
-- [ ] **HYGIENE-2026-184** `companion/test_models.py` — assert `transcript_relative_path_for_turn_persistence` tracks use `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors.
+- [x] **HYGIENE-2026-182** `memory/test_memory_store_scope.py` — smoke `load_template_seed_text` for all `_CORE_COMPANION_TEMPLATE_REL_PATHS` rel constants. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
+- [x] **HYGIENE-2026-183** `memory/test_memory_store_scope.py` — assert `ensure_minimal_documents_in_store` seeds each core template body from `load_template_seed_text`. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
+- [x] **HYGIENE-2026-184** `companion/test_models.py` — assert `transcript_relative_path_for_turn_persistence` tracks use `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors. Fixed in `cursor/agent-maintenance-tasks-cron-dec12` / pull/4190.
