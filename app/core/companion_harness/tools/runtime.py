@@ -88,6 +88,37 @@ def _official_assistant_tool_loop_sync_round(
     return None, next_response, next_trace_id
 
 
+def _official_assistant_tool_loop_until_limit(
+    *,
+    messages_with_tool_results: list[dict[str, Any]],
+    current_response: Any,
+    last_trace_id: str | None,
+    max_tool_call_rounds: int,
+    execute_tool_call: Callable[[str, str], tuple[str, str | None]],
+    continue_chat: Callable[[list[dict[str, Any]]], tuple[Any, str | None]],
+    build_assistant_tool_call_message: Callable[[Any], dict[str, Any]],
+    insert_system_message: Callable[[list[dict[str, Any]], str], None],
+    on_assistant_message: Callable[[Any], None] | None,
+) -> OfficialAssistantToolLoopResult | None:
+    """Run sync tool rounds until the assistant stops calling tools or the cap is hit."""
+    for _ in range(max_tool_call_rounds):
+        early_result, current_response, last_trace_id = (
+            _official_assistant_tool_loop_sync_round(
+                current_response=current_response,
+                messages_with_tool_results=messages_with_tool_results,
+                build_assistant_tool_call_message=build_assistant_tool_call_message,
+                execute_tool_call=execute_tool_call,
+                insert_system_message=insert_system_message,
+                continue_chat=continue_chat,
+                on_assistant_message=on_assistant_message,
+                last_trace_id=last_trace_id,
+            )
+        )
+        if early_result is not None:
+            return early_result
+    return None
+
+
 def resolve_official_assistant_tool_loop(
     *,
     response: Any,
@@ -110,23 +141,19 @@ def resolve_official_assistant_tool_loop(
     - continue chat until no tool calls or round limit reached
     """
     messages_with_tool_results = [*openai_messages]
-    current_response = response
-    last_trace_id = initial_trace_id
-    for _ in range(max_tool_call_rounds):
-        early_result, current_response, last_trace_id = (
-            _official_assistant_tool_loop_sync_round(
-                current_response=current_response,
-                messages_with_tool_results=messages_with_tool_results,
-                build_assistant_tool_call_message=build_assistant_tool_call_message,
-                execute_tool_call=execute_tool_call,
-                insert_system_message=insert_system_message,
-                continue_chat=continue_chat,
-                on_assistant_message=on_assistant_message,
-                last_trace_id=last_trace_id,
-            )
-        )
-        if early_result is not None:
-            return early_result
+    completed = _official_assistant_tool_loop_until_limit(
+        messages_with_tool_results=messages_with_tool_results,
+        current_response=response,
+        last_trace_id=initial_trace_id,
+        max_tool_call_rounds=max_tool_call_rounds,
+        execute_tool_call=execute_tool_call,
+        continue_chat=continue_chat,
+        build_assistant_tool_call_message=build_assistant_tool_call_message,
+        insert_system_message=insert_system_message,
+        on_assistant_message=on_assistant_message,
+    )
+    if completed is not None:
+        return completed
 
     raise ValueError(
         "Official assistant tool call rounds exceeded "

@@ -928,24 +928,27 @@ def _tool_bg_resolve_finish_envelope_routing(
     )
 
 
-def _tool_bg_resolve_delivery_display(
+def _tool_bg_base_user_facing_nl(
     *,
     routing: Any,
     appended_turn_msgs: list[dict[str, Any]],
-    generation_deliver: bool,
-    suppress_user_delivery: bool,
-) -> _ToolBgDeliveryDisplayResolution:
+) -> str:
     output_to_user_flag = routing.output_to_user
-    should_push = tool_background_should_deliver_to_user(
-        suppress_user_delivery=suppress_user_delivery,
-        generation_deliver=generation_deliver,
-        output_to_user=output_to_user_flag,
-    )
     base_nl = (routing.user_facing_reply or "").strip()
     if output_to_user_flag and not base_nl:
         filler = _tool_bg_nl_filler_from_appended_turn(appended_turn_msgs)
         if filler:
             base_nl = filler
+    return base_nl
+
+
+def _tool_bg_feedback_delivery_overlay(
+    *,
+    base_nl: str,
+    appended_turn_msgs: list[dict[str, Any]],
+    output_to_user_flag: bool,
+    should_push: bool,
+) -> _ToolBgDeliveryDisplayResolution:
     from app.core.companion_harness.tools.companion_user_feedback import (
         resolve_user_visible_feedback_display_text,
     )
@@ -965,6 +968,31 @@ def _tool_bg_resolve_delivery_display(
     return _ToolBgDeliveryDisplayResolution(
         display_text=display_text,
         deliver_output_to_user=deliver_output_to_user,
+        should_push=should_push,
+    )
+
+
+def _tool_bg_resolve_delivery_display(
+    *,
+    routing: Any,
+    appended_turn_msgs: list[dict[str, Any]],
+    generation_deliver: bool,
+    suppress_user_delivery: bool,
+) -> _ToolBgDeliveryDisplayResolution:
+    output_to_user_flag = routing.output_to_user
+    should_push = tool_background_should_deliver_to_user(
+        suppress_user_delivery=suppress_user_delivery,
+        generation_deliver=generation_deliver,
+        output_to_user=output_to_user_flag,
+    )
+    base_nl = _tool_bg_base_user_facing_nl(
+        routing=routing,
+        appended_turn_msgs=appended_turn_msgs,
+    )
+    return _tool_bg_feedback_delivery_overlay(
+        base_nl=base_nl,
+        appended_turn_msgs=appended_turn_msgs,
+        output_to_user_flag=output_to_user_flag,
         should_push=should_push,
     )
 

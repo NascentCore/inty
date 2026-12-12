@@ -223,19 +223,32 @@ def _compact_living_sphere_single_pending_batch(
     return True, should_continue
 
 
-def compact_living_sphere_if_pending(
+def _log_living_sphere_compact_batch_cap_exceeded(
+    store: MemoryStore,
+    *,
+    scope: str,
+) -> None:
+    rows_after = _read_all_updates(store)
+    state_after = _load_curator_state(store)
+    cursor_after = _curator_curated_through_update_id(state_after)
+    still_pending, _ = _pending_updates_after_cursor(
+        rows_after, curated_through_update_id=cursor_after
+    )
+    if still_pending:
+        logger.error(
+            "living_sphere_curator hit max batches per turn scope={} remaining_pending={}",
+            scope,
+            len(still_pending),
+        )
+
+
+def _compact_living_sphere_pending_batches_for_turn(
     store: MemoryStore,
     complete_fn: Callable[[list[dict[str, Any]], str], str],
     *,
-    tool_bg_idle_event: threading.Event,
+    scope: str,
 ) -> bool:
-    """Drain pending jsonl in chronological batches. Returns True if any batch compacted."""
-    wait_for_tool_background_before_living_sphere_compact(
-        tool_bg_idle_event,
-        scope_registry_key=store.scope.registry_key(),
-    )
     any_ran = False
-    scope = store.scope.registry_key()
     for _ in range(_MAX_COMPACT_BATCHES_PER_TURN):
         did_compact, should_continue = _compact_living_sphere_single_pending_batch(
             store,
@@ -248,16 +261,24 @@ def compact_living_sphere_if_pending(
         if not should_continue:
             break
     else:
-        rows_after = _read_all_updates(store)
-        state_after = _load_curator_state(store)
-        cursor_after = _curator_curated_through_update_id(state_after)
-        still_pending, _ = _pending_updates_after_cursor(
-            rows_after, curated_through_update_id=cursor_after
-        )
-        if still_pending:
-            logger.error(
-                "living_sphere_curator hit max batches per turn scope={} remaining_pending={}",
-                scope,
-                len(still_pending),
-            )
+        _log_living_sphere_compact_batch_cap_exceeded(store, scope=scope)
     return any_ran
+
+
+def compact_living_sphere_if_pending(
+    store: MemoryStore,
+    complete_fn: Callable[[list[dict[str, Any]], str], str],
+    *,
+    tool_bg_idle_event: threading.Event,
+) -> bool:
+    """Drain pending jsonl in chronological batches. Returns True if any batch compacted."""
+    wait_for_tool_background_before_living_sphere_compact(
+        tool_bg_idle_event,
+        scope_registry_key=store.scope.registry_key(),
+    )
+    scope = store.scope.registry_key()
+    return _compact_living_sphere_pending_batches_for_turn(
+        store,
+        complete_fn,
+        scope=scope,
+    )
