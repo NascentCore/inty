@@ -709,6 +709,6 @@ Open PRs checked: #4190 (`cursor/agent-maintenance-tasks-cron-dec12`), #4184, #4
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec13-683`)
 
-- [ ] **HYGIENE-2026-683** ruff I001: `companion/inner_tick_kind.py` import sorting.
-- [ ] **HYGIENE-2026-684** ruff I001: `companion/langsmith_turn_slice.py` import sorting.
-- [ ] **HYGIENE-2026-685** ruff I001: `companion/lifecycle_invariants.py` import sorting.
+- [x] **HYGIENE-2026-683** ruff I001: `companion/inner_tick_kind.py` import sorting. Fixed in `cursor/agent-maintenance-tasks-dec13-683` / pull/4193.
+- [x] **HYGIENE-2026-684** ruff I001: `companion/langsmith_turn_slice.py` import sorting. Fixed in `cursor/agent-maintenance-tasks-dec13-683` / pull/4193.
+- [x] **HYGIENE-2026-685** ruff I001: `companion/lifecycle_invariants.py` import sorting. Fixed in `cursor/agent-maintenance-tasks-dec13-683` / pull/4193.
