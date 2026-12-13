@@ -524,6 +524,33 @@ class _PromptBundleLoadedMemDocs:
     daily_md: str
 
 
+@dataclass(frozen=True)
+class _PromptBundlePersonaSlices:
+    """Persona + memory injection MemDoc bodies for prompt bundle assembly."""
+
+    identity: str
+    soul: str
+    style_md: str
+    user_md: str
+    channels_md: str
+    companionship_md: str
+    memory_long: str
+    daily_md: str
+
+
+@dataclass(frozen=True)
+class _PromptBundleWorldSlices:
+    """World-model and template MemDoc bodies for prompt bundle assembly."""
+
+    techno_core_md: str
+    living_sphere_md: str
+    tools_md: str
+    harness_md: str
+    about_md: str
+    significance_perception_md: str
+    output_format_im_dm_md: str
+
+
 def _prompt_bundle_loaded_memdocs(
     *,
     identity: str,
@@ -568,6 +595,32 @@ def _load_prompt_bundle_memdocs_from_store(
 ) -> _PromptBundleLoadedMemDocs:
     """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
     ensure_template_seeded_core_documents_in_store(store)
+    persona = _prompt_bundle_persona_slices_from_store(store, meta=meta)
+    world = _prompt_bundle_world_and_template_slices_from_store(store)
+    return _prompt_bundle_loaded_memdocs(
+        identity=persona.identity,
+        soul=persona.soul,
+        style_md=persona.style_md,
+        user_md=persona.user_md,
+        channels_md=persona.channels_md,
+        companionship_md=persona.companionship_md,
+        memory_long=persona.memory_long,
+        daily_md=persona.daily_md,
+        techno_core_md=world.techno_core_md,
+        living_sphere_md=world.living_sphere_md,
+        tools_md=world.tools_md,
+        harness_md=world.harness_md,
+        about_md=world.about_md,
+        significance_perception_md=world.significance_perception_md,
+        output_format_im_dm_md=world.output_format_im_dm_md,
+    )
+
+
+def _prompt_bundle_persona_slices_from_store(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+) -> _PromptBundlePersonaSlices:
     day = local_date_str()
     memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
         store,
@@ -577,6 +630,21 @@ def _load_prompt_bundle_memdocs_from_store(
     identity, soul, style_md, user_md, channels_md, companionship_md = (
         _prompt_bundle_required_persona_from_store(store)
     )
+    return _PromptBundlePersonaSlices(
+        identity=identity,
+        soul=soul,
+        style_md=style_md,
+        user_md=user_md,
+        channels_md=channels_md,
+        companionship_md=companionship_md,
+        memory_long=memory_long,
+        daily_md=daily_md,
+    )
+
+
+def _prompt_bundle_world_and_template_slices_from_store(
+    store: MemoryStore,
+) -> _PromptBundleWorldSlices:
     (
         techno_core_md,
         living_sphere_md,
@@ -586,15 +654,7 @@ def _load_prompt_bundle_memdocs_from_store(
         significance_perception_md,
         output_format_im_dm_md,
     ) = _prompt_bundle_optional_world_and_templates(store)
-    return _prompt_bundle_loaded_memdocs(
-        identity=identity,
-        soul=soul,
-        style_md=style_md,
-        user_md=user_md,
-        channels_md=channels_md,
-        companionship_md=companionship_md,
-        memory_long=memory_long,
-        daily_md=daily_md,
+    return _PromptBundleWorldSlices(
         techno_core_md=techno_core_md,
         living_sphere_md=living_sphere_md,
         tools_md=tools_md,
