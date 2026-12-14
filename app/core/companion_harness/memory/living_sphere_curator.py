@@ -150,6 +150,17 @@ def _pending_updates_after_cursor(
         return [], False
     if not curated_through_update_id:
         return rows, False
+    return _living_sphere_rows_after_curated_cursor(
+        rows,
+        curated_through_update_id=curated_through_update_id,
+    )
+
+
+def _living_sphere_rows_after_curated_cursor(
+    rows: list[LivingSphereUpdate],
+    *,
+    curated_through_update_id: str,
+) -> tuple[list[LivingSphereUpdate], bool]:
     pending: list[LivingSphereUpdate] = []
     found = False
     for row in rows:

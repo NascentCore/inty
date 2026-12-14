@@ -665,6 +665,32 @@ def _semantic_memory_item_reinforced(
     )
 
 
+def _upsert_semantic_fact_in_map(
+    by_key: dict[str, SemanticMemoryItem],
+    *,
+    fact: str,
+    episode: MemoryEpisode,
+    turn: int,
+) -> None:
+    key = _semantic_key(fact)
+    current = by_key.get(key)
+    if current is None:
+        by_key[key] = _semantic_memory_item_from_new_fact(
+            key=key,
+            fact=fact,
+            episode=episode,
+            turn=turn,
+        )
+        return
+    by_key[key] = _semantic_memory_item_reinforced(
+        key=key,
+        fact=fact,
+        episode=episode,
+        current=current,
+        turn=turn,
+    )
+
+
 def _merge_semantic_memory(
     *,
     existing: list[SemanticMemoryItem],
@@ -677,21 +703,10 @@ def _merge_semantic_memory(
     }
     for episode in new_episodes:
         for fact in episode.salient_facts:
-            key = _semantic_key(fact)
-            current = by_key.get(key)
-            if current is None:
-                by_key[key] = _semantic_memory_item_from_new_fact(
-                    key=key,
-                    fact=fact,
-                    episode=episode,
-                    turn=turn,
-                )
-                continue
-            by_key[key] = _semantic_memory_item_reinforced(
-                key=key,
+            _upsert_semantic_fact_in_map(
+                by_key,
                 fact=fact,
                 episode=episode,
-                current=current,
                 turn=turn,
             )
     merged = sorted(
