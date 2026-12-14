@@ -709,6 +709,6 @@ Open PRs checked: #4190 (`cursor/agent-maintenance-tasks-cron-dec12`), #4193 (`c
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec14-689`)
 
-- [ ] **HYGIENE-2026-689** `companion/test_turn_pipeline_bootstrap.py` — `load_companion_turn_state` `rel_*_transcript` fields match `DEFAULT_MEMORY_STORE_SCOPE_PATHS`. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
-- [ ] **HYGIENE-2026-690** `companion/test_turn_pipeline_dreaming.py` — same scope-path assertion for dreaming checkpoint turn load. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
-- [ ] **HYGIENE-2026-691** `companion/test_models.py` — `load_context_meta` reads `CONTEXT_JSON_REL` / defaults when missing. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
+- [x] **HYGIENE-2026-689** `companion/test_turn_pipeline_bootstrap.py` — `load_companion_turn_state` `rel_*_transcript` fields match `DEFAULT_MEMORY_STORE_SCOPE_PATHS`. Fixed in `cursor/agent-maintenance-tasks-dec14-689` / pull/4196.
+- [x] **HYGIENE-2026-690** `companion/test_turn_pipeline_dreaming.py` — same scope-path assertion for dreaming checkpoint turn load. Fixed in `cursor/agent-maintenance-tasks-dec14-689` / pull/4196.
+- [x] **HYGIENE-2026-691** `companion/test_models.py` — `load_context_meta` reads `CONTEXT_JSON_REL` / defaults when missing. Fixed in `cursor/agent-maintenance-tasks-dec14-689` / pull/4196.

@@ -18,8 +18,28 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_JSONL_REL,
 )
 from app.core.companion_harness.memory.memory_store_scope import (
+    DEFAULT_MEMORY_STORE_SCOPE_PATHS,
     ensure_minimal_documents_in_store,
 )
+
+
+def test_load_companion_turn_state_transcript_rels_match_default_scope_paths(
+    tmp_path: Path,
+) -> None:
+    store = MemoryStore(
+        scope=CompanionScope("dream-prompt-rels", "agent", tmp_path.name),
+        repository=None,
+    )
+    ensure_minimal_documents_in_store(store)
+    store.write_document(TRANSCRIPT_JSONL_REL, "")
+    paths = DEFAULT_MEMORY_STORE_SCOPE_PATHS
+    loaded = load_companion_turn_state(
+        store=store,
+        track=CompanionTurnTrack.USER_CHAT,
+        transcript_llm_window_max_messages=None,
+    )
+    assert loaded.rel_main_transcript == paths.transcript
+    assert loaded.rel_inner_tick_transcript == paths.transcript_inner_tick
 
 
 def test_load_companion_turn_state_applies_dreaming_checkpoint(
