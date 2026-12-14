@@ -25,6 +25,7 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_JSONL_REL,
 )
 from app.core.companion_harness.memory.memory_store_scope import (
+    DEFAULT_MEMORY_STORE_SCOPE_PATHS,
     ensure_minimal_documents_in_store,
 )
 from app.core.companion_harness.prompt_builder import PromptBuilder
@@ -60,6 +61,24 @@ def _tail_user() -> tuple[TurnTailUserMessage, ...]:
             received_at_utc=datetime(2026, 1, 1, tzinfo=UTC),
         ),
     )
+
+
+def test_load_companion_turn_state_transcript_rels_match_default_scope_paths(
+    tmp_path: Path,
+) -> None:
+    store = MemoryStore(
+        scope=CompanionScope("pipeline-bootstrap-rels", "agent", tmp_path.name),
+        repository=None,
+    )
+    _seed_bootstrap_workspace(store)
+    paths = DEFAULT_MEMORY_STORE_SCOPE_PATHS
+    loaded_state = load_companion_turn_state(
+        store=store,
+        track=CompanionTurnTrack.USER_CHAT_BOOTSTRAP,
+        transcript_llm_window_max_messages=None,
+    )
+    assert loaded_state.rel_main_transcript == paths.transcript
+    assert loaded_state.rel_inner_tick_transcript == paths.transcript_inner_tick
 
 
 def test_bootstrap_prompt_plan_defers_message_assembly_to_plugin(

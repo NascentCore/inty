@@ -9,6 +9,7 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     ABOUT_MD_REL,
     CHANNELS_MD_REL,
     COMPANIONSHIP_MD_REL,
+    CONTEXT_JSON_REL,
     HARNESS_MD_REL,
     IDENTITY_MD_REL,
     LIVING_SPHERE_MD_REL,
@@ -34,6 +35,7 @@ from app.core.companion_harness.companion.models import (
     InnerTickKind,
     TranscriptProjection,
     is_transcript_row_user_visible,
+    load_context_meta,
     load_prompt_bundle,
     load_transcript_from_store,
     load_transcript_projection_from_store,
@@ -196,6 +198,40 @@ def test_load_prompt_bundle_loads_output_format_from_package_template(
     expected = load_template_seed_text(OUTPUT_FORMAT_IM_DM_MD_REL).strip()
     assert bundle.output_format_im_dm_md == expected
     assert "Output format" in bundle.output_format_im_dm_md
+
+
+def test_load_context_meta_defaults_when_context_json_missing(
+    tmp_path: Path,
+) -> None:
+    store = MemoryStore(
+        scope=CompanionScope("context-meta-missing", "a", tmp_path.name),
+        repository=None,
+    )
+    meta = load_context_meta(store=store)
+    assert meta == ContextMeta()
+
+
+def test_load_context_meta_reads_context_json_rel(tmp_path: Path) -> None:
+    store = MemoryStore(
+        scope=CompanionScope("context-meta-read", "a", tmp_path.name),
+        repository=None,
+    )
+    store.write_document(
+        CONTEXT_JSON_REL,
+        json.dumps(
+            {
+                "context_mode": "casual_chat",
+                "user_id": "u1",
+                "companion_id": "c1",
+                "chat_id": "chat1",
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+    )
+    meta = load_context_meta(store=store)
+    assert meta.context_mode == "casual_chat"
+    assert meta.user_id == "u1"
 
 
 def test_context_meta_defaults() -> None:
