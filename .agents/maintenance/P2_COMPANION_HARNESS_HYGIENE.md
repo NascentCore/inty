@@ -700,3 +700,15 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-14 scan (cron)
+
+Source: open PR overlap check (#4190 HYGIENE-2026-182..184, #4193 HYGIENE-2026-683..688 I001 — no overlap); ruff I001/F401 backlog claimed on other open maintenance PRs; follow-up — `load_companion_turn_state` transcript rel fields lack `MemoryStoreScopePaths` parity assertions.
+
+Open PRs checked: #4190 (`cursor/agent-maintenance-tasks-cron-dec12`), #4193 (`cursor/agent-maintenance-tasks-dec13-683`), plus open I001 import-sorting maintenance PRs — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec14-689`)
+
+- [ ] **HYGIENE-2026-689** `companion/test_turn_pipeline_bootstrap.py` — `load_companion_turn_state` `rel_*_transcript` fields match `DEFAULT_MEMORY_STORE_SCOPE_PATHS`. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
+- [ ] **HYGIENE-2026-690** `companion/test_turn_pipeline_dreaming.py` — same scope-path assertion for dreaming checkpoint turn load. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
+- [ ] **HYGIENE-2026-691** `companion/test_models.py` — `load_context_meta` reads `CONTEXT_JSON_REL` / defaults when missing. Claimed `cursor/agent-maintenance-tasks-dec14-689`.
