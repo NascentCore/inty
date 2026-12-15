@@ -102,18 +102,33 @@ def companion_turn_langsmith_parent_enabled() -> bool:
     return companion_turn_langsmith_parent_enabled_from_app_config()
 
 
-def _langsmith_parent_run_extra_metadata(
+def _langsmith_ls_model_name_for_parent(
+    *,
+    chat_model_id_on_provider: str,
+    tool_model_id_on_provider: str,
+) -> str | None:
+    """Align with langsmith.wrappers._openai ``ls_model_name`` for trace filtering."""
+    cm = chat_model_id_on_provider.strip()
+    tm = tool_model_id_on_provider.strip()
+    if cm and tm and cm != tm:
+        return f"{cm} | {tm}"
+    if cm:
+        return cm
+    if tm:
+        return tm
+    return None
+
+
+def _inty_langsmith_parent_model_metadata(
     *,
     chat_model: GenAIModel,
     tool_model: GenAIModel,
-    user_id: str = "",
-    companion_id: str = "",
-    langsmith_slice: CompanionTurnLangsmithSlice,
+    user_id: str,
+    companion_id: str,
 ) -> dict[str, Any]:
-    """Align with langsmith.wrappers._openai ``ls_model_name`` for trace filtering."""
     cm = chat_model.id_on_provider.strip()
     tm = tool_model.id_on_provider.strip()
-    meta: dict[str, Any] = {
+    return {
         "inty_chat_model": cm,
         "inty_tool_model": tm,
         "inty_chat_model_nickname": chat_model.nickname,
@@ -127,13 +142,30 @@ def _langsmith_parent_run_extra_metadata(
         "inty_user_id": (user_id or "").strip(),
         "inty_companion_id": (companion_id or "").strip(),
     }
+
+
+def _langsmith_parent_run_extra_metadata(
+    *,
+    chat_model: GenAIModel,
+    tool_model: GenAIModel,
+    user_id: str = "",
+    companion_id: str = "",
+    langsmith_slice: CompanionTurnLangsmithSlice,
+) -> dict[str, Any]:
+    """LangSmith parent-run metadata for one companion turn."""
+    meta = _inty_langsmith_parent_model_metadata(
+        chat_model=chat_model,
+        tool_model=tool_model,
+        user_id=user_id,
+        companion_id=companion_id,
+    )
     meta.update(langsmith_slice.parent_metadata_fragment())
-    if cm and tm and cm != tm:
-        meta["ls_model_name"] = f"{cm} | {tm}"
-    elif cm:
-        meta["ls_model_name"] = cm
-    elif tm:
-        meta["ls_model_name"] = tm
+    ls_model_name = _langsmith_ls_model_name_for_parent(
+        chat_model_id_on_provider=chat_model.id_on_provider,
+        tool_model_id_on_provider=tool_model.id_on_provider,
+    )
+    if ls_model_name is not None:
+        meta["ls_model_name"] = ls_model_name
     return meta
 
 

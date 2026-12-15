@@ -969,7 +969,7 @@ def append_profile_collection_system_messages(
     return out
 
 
-def _extend_tool_side_static_system_slices(
+def _extend_static_doctrine_capability_persona_output_slices(
     out: list[dict[str, Any]],
     *,
     bundle: PromptBundle,
@@ -977,17 +977,21 @@ def _extend_tool_side_static_system_slices(
     inner_tick_turn: bool,
     skip_memory_blocks: bool,
     include_auxiliary: bool,
+    tools_on: bool,
+    tool_side_compact: bool,
+    tick_proactive: bool,
+    chat_branch_no_tool_api: bool,
 ) -> None:
-    """Append doctrine→capability→persona→output slices for tool-side static stacks."""
+    """Append doctrine→capability→persona→output slices with caller-controlled flags."""
     out.extend(_doctrine_system_messages())
     if include_auxiliary:
         out.extend(_auxiliary_system_messages())
     out.extend(
         _capability_system_messages(
             bundle=bundle,
-            tools_on=True,
-            chat_branch_no_tool_api=False,
-            tool_side_compact=True,
+            tools_on=tools_on,
+            chat_branch_no_tool_api=chat_branch_no_tool_api,
+            tool_side_compact=tool_side_compact,
             inner_tick_turn=inner_tick_turn,
             interactive_bootstrap_active=False,
         )
@@ -1005,14 +1009,67 @@ def _extend_tool_side_static_system_slices(
     out.extend(
         _output_system_messages(
             inner_tick_turn=inner_tick_turn,
-            tick_proactive=False,
-            tools_on=True,
-            tool_side_compact=True,
+            tick_proactive=tick_proactive,
+            tools_on=tools_on,
+            tool_side_compact=tool_side_compact,
             async_foreground_chat_stack=False,
             interactive_bootstrap_active=False,
             include_significance_perception_slice=False,
-            chat_branch_no_tool_api=False,
+            chat_branch_no_tool_api=chat_branch_no_tool_api,
         )
+    )
+
+
+def static_core_system_message_dicts(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    inner_tick_turn: bool,
+    skip_memory_blocks: bool,
+    include_auxiliary: bool,
+    tools_on: bool,
+    tool_side_compact: bool,
+    tick_proactive: bool,
+    chat_branch_no_tool_api: bool,
+) -> list[dict[str, Any]]:
+    """Build doctrine→capability→persona→output system messages for inner-tick chat cores."""
+    out: list[dict[str, Any]] = []
+    _extend_static_doctrine_capability_persona_output_slices(
+        out,
+        bundle=bundle,
+        context=context,
+        inner_tick_turn=inner_tick_turn,
+        skip_memory_blocks=skip_memory_blocks,
+        include_auxiliary=include_auxiliary,
+        tools_on=tools_on,
+        tool_side_compact=tool_side_compact,
+        tick_proactive=tick_proactive,
+        chat_branch_no_tool_api=chat_branch_no_tool_api,
+    )
+    return out
+
+
+def _extend_tool_side_static_system_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    inner_tick_turn: bool,
+    skip_memory_blocks: bool,
+    include_auxiliary: bool,
+) -> None:
+    """Append doctrine→capability→persona→output slices for tool-side static stacks."""
+    _extend_static_doctrine_capability_persona_output_slices(
+        out,
+        bundle=bundle,
+        context=context,
+        inner_tick_turn=inner_tick_turn,
+        skip_memory_blocks=skip_memory_blocks,
+        include_auxiliary=include_auxiliary,
+        tools_on=True,
+        tool_side_compact=True,
+        tick_proactive=False,
+        chat_branch_no_tool_api=False,
     )
 
 
