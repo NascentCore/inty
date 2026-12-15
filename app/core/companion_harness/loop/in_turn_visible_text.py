@@ -2,45 +2,33 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
 
 from app.core.companion_harness.companion.dual_llm_chat_branch_envelope import (
     parse_dual_llm_chat_envelope_json,
 )
+from app.core.companion_harness.companion.llm_message_string_candidates import (
+    llm_message_field,
+    string_candidates_from_llm_payload_value,
+)
 from app.core.companion_harness.companion.models import user_visible_assistant_text
 
 
-def _message_field(message: Any, field_name: str) -> Any:
-    if isinstance(message, Mapping):
-        return message.get(field_name)
-    return getattr(message, field_name, None)
-
-
-def _string_candidates_from_value(value: Any) -> list[str]:
-    if isinstance(value, str):
-        return [value] if value.strip() else []
-    if isinstance(value, Mapping):
-        out: list[str] = []
-        for key in ("content", "text", "summary"):
-            out.extend(_string_candidates_from_value(value.get(key)))
-        return out
-    if isinstance(value, (list, tuple)):
-        out: list[str] = []
-        for item in value:
-            out.extend(_string_candidates_from_value(item))
-        return out
-    return []
+def _in_turn_string_candidates(value: Any) -> list[str]:
+    return string_candidates_from_llm_payload_value(
+        value,
+        model_dump_log_label="in_turn_visible",
+    )
 
 
 def _assistant_message_candidate_texts(message: Any) -> list[str]:
-    content_candidates = _string_candidates_from_value(
-        _message_field(message, "content")
+    content_candidates = _in_turn_string_candidates(
+        llm_message_field(message, "content")
     )
     reasoning_candidates = [
-        *_string_candidates_from_value(_message_field(message, "reasoning")),
-        *_string_candidates_from_value(
-            _message_field(message, "reasoning_details")
+        *_in_turn_string_candidates(llm_message_field(message, "reasoning")),
+        *_in_turn_string_candidates(
+            llm_message_field(message, "reasoning_details")
         ),
     ]
     return [*content_candidates, *reasoning_candidates]
