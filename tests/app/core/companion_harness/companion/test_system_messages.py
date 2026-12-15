@@ -7,11 +7,19 @@ from app.core.companion_harness.companion.bootstrap import (
     load_bootstrap_spec_text,
     load_bootstrap_telegram_profile_slice_text,
 )
+from app.core.companion_harness.companion.models import (
+    CompanionTurnTrack,
+    ContextMeta,
+)
+from app.core.companion_harness.companion.prompt_stack import (
+    companion_system_messages_for_track,
+)
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
+)
 from app.core.companion_harness.experience_profile.context_mode import (
     EXPERIENCE_PROFILE_CONTEXT_MODE_HEADING,
-)
-from app.core.companion_harness.tools.companion_tool_definitions import (
-    CompanionToolName,
 )
 from app.core.companion_harness.memory.memory_store_path_constants import (
     COMPANIONSHIP_MD_REL,
@@ -20,16 +28,8 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
 )
 from app.core.companion_harness.prompt_builder import PromptBuilder
 from app.core.companion_harness.prompting.bundle import PromptBundle
-from app.core.companion_harness.companion.prompt_stack import (
-    companion_system_messages_for_track,
-)
-from app.core.companion_harness.companion.models import (
-    CompanionTurnTrack,
-    ContextMeta,
-)
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
+from app.core.companion_harness.tools.companion_tool_definitions import (
+    CompanionToolName,
 )
 
 

@@ -5,7 +5,10 @@ from __future__ import annotations
 import threading
 from unittest.mock import MagicMock, patch
 
-
+from app.core.companion_harness.companion.langsmith_turn_slice import (
+    CompanionTurnLangsmithSlice,
+    LangsmithChannelSource,
+)
 from app.core.companion_harness.companion.llm_chat_runtime import (
     companion_turn_langsmith_parent_trace_id_str,
     create_companion_turn_root_run,
@@ -13,10 +16,6 @@ from app.core.companion_harness.companion.llm_chat_runtime import (
 )
 from app.core.companion_harness.companion.models import (
     InnerTickActivity,
-)
-from app.core.companion_harness.companion.langsmith_turn_slice import (
-    CompanionTurnLangsmithSlice,
-    LangsmithChannelSource,
 )
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,

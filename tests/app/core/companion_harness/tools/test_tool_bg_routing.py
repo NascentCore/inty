@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
-from app.core.companion_harness.companion.langsmith_turn_slice import (
-    CompanionTurnLangsmithSlice,
-)
 from app.core.companion_harness.companion.dual_llm_chat_branch_envelope import (
     turn_recall_from_envelope,
+)
+from app.core.companion_harness.companion.langsmith_turn_slice import (
+    CompanionTurnLangsmithSlice,
 )
 from app.core.companion_harness.tools.tool_bg_routing import (
     resolve_tool_background_finish_envelope,
