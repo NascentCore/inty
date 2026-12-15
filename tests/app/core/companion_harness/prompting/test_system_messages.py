@@ -5,27 +5,21 @@ import inspect
 from app.core.companion_harness.companion.models import (
     ContextMeta,
 )
-from app.core.companion_harness.experience_profile.experience_directives import (
-    ExperienceDirectiveTone,
-    ExperienceDirectives,
-    ExperienceSessionIntent,
-)
-from app.core.companion_harness.companion.scope import CompanionScope
-from app.core.companion_harness.memory.memory_store import MemoryStore
-from app.core.companion_harness.prompting.bundle import PromptBundle
-from app.core.companion_harness.prompting.tracks import (
-    build_settled_user_turn_dual_chat_leg_system_messages,
-)
-from app.core.companion_harness.prompting.system_messages import (
-    build_system_messages_for_inner_tick_autonomy,
-    build_system_messages_for_inner_tick_monolog,
-    build_system_messages_for_tool_track,
-)
-from app.core.companion_harness.prompt_builder import PromptBuilder
 from app.core.companion_harness.companion.prompt_stack import (
     append_runtime_output_format_system_message,
     output_format_prompt_slice_for_runtime_channel,
 )
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
+)
+from app.core.companion_harness.companion.scope import CompanionScope
+from app.core.companion_harness.experience_profile.experience_directives import (
+    ExperienceDirectives,
+    ExperienceDirectiveTone,
+    ExperienceSessionIntent,
+)
+from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     ABOUT_MD_REL,
     LIFE_CURRENTS_MD_REL,
@@ -34,9 +28,15 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
 from app.core.companion_harness.memory.memory_store_scope import (
     load_template_seed_text,
 )
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
+from app.core.companion_harness.prompt_builder import PromptBuilder
+from app.core.companion_harness.prompting.bundle import PromptBundle
+from app.core.companion_harness.prompting.system_messages import (
+    build_system_messages_for_inner_tick_autonomy,
+    build_system_messages_for_inner_tick_monolog,
+    build_system_messages_for_tool_track,
+)
+from app.core.companion_harness.prompting.tracks import (
+    build_settled_user_turn_dual_chat_leg_system_messages,
 )
 
 

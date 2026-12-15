@@ -709,8 +709,8 @@ Open PRs checked: #4196 (`HYGIENE-2026-689..691`), #4193 (`HYGIENE-2026-683..685
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec15-692`)
 
-- [ ] **HYGIENE-2026-692** ruff I001: `companion/test_system_messages.py` — import sorting.
-- [ ] **HYGIENE-2026-693** ruff I001: `prompting/test_system_messages.py` — import sorting.
-- [ ] **HYGIENE-2026-694** ruff I001: `loop/test_agentic_loop_output_queue.py` — import sorting.
-- [ ] **HYGIENE-2026-695** ruff I001: `tools/test_langsmith_turn_parent.py` — import sorting.
-- [ ] **HYGIENE-2026-696** ruff I001: `tools/test_tool_bg_routing.py` — import sorting.
+- [x] **HYGIENE-2026-692** ruff I001: `companion/test_system_messages.py` — import sorting. Fixed in `cursor/agent-maintenance-tasks-dec15-692`.
+- [x] **HYGIENE-2026-693** ruff I001: `prompting/test_system_messages.py` — import sorting. Fixed in `cursor/agent-maintenance-tasks-dec15-692`.
+- [x] **HYGIENE-2026-694** ruff I001: `loop/test_agentic_loop_output_queue.py` — import sorting. Fixed in `cursor/agent-maintenance-tasks-dec15-692`.
+- [x] **HYGIENE-2026-695** ruff I001: `tools/test_langsmith_turn_parent.py` — import sorting. Fixed in `cursor/agent-maintenance-tasks-dec15-692`.
+- [x] **HYGIENE-2026-696** ruff I001: `tools/test_tool_bg_routing.py` — import sorting. Fixed in `cursor/agent-maintenance-tasks-dec15-692`.
