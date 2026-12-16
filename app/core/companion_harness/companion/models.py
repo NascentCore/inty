@@ -561,14 +561,13 @@ def _prompt_bundle_loaded_memdocs(
     )
 
 
-def _load_prompt_bundle_memdocs_from_store(
+def _gather_prompt_bundle_memdoc_slices_from_store(
     store: MemoryStore,
     *,
     meta: ContextMeta,
+    day: str,
 ) -> _PromptBundleLoadedMemDocs:
-    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
-    ensure_template_seeded_core_documents_in_store(store)
-    day = local_date_str()
+    """Load persona, memory injection, and world MemDoc bodies for one assembly pass."""
     memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
         store,
         meta=meta,
@@ -602,6 +601,20 @@ def _load_prompt_bundle_memdocs_from_store(
         about_md=about_md,
         significance_perception_md=significance_perception_md,
         output_format_im_dm_md=output_format_im_dm_md,
+    )
+
+
+def _load_prompt_bundle_memdocs_from_store(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+) -> _PromptBundleLoadedMemDocs:
+    """Read all MemDoc slices required for one ``PromptBundle`` assembly."""
+    ensure_template_seeded_core_documents_in_store(store)
+    return _gather_prompt_bundle_memdoc_slices_from_store(
+        store,
+        meta=meta,
+        day=local_date_str(),
     )
 
 
