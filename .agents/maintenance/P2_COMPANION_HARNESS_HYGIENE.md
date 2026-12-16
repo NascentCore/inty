@@ -700,3 +700,15 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-16 scan (cron)
+
+Source: open PR overlap check (#4193 #683–688 companion I001, #4184 #677–679 dual-LLM I001, #4181 #674–676 turn I001, #4199 #692–696 harness test I001, #4118 #605–607 manager/proactive I001 — no overlap); ruff I001 on `models.py`, `prompt_stack.py`, `runtime_events.py` not in open maintenance PR file lists.
+
+Open PRs checked: #4193 (`cursor/agent-maintenance-tasks-dec13-683`), #4184 (`cursor/agent-maintenance-tasks-dec10-677`), #4181 (`cursor/agent-maintenance-tasks-dec09-674`), #4199 (`cursor/agent-maintenance-tasks-dec15-692`), #4118 (`cursor/agent-maintenance-tasks-nov16-605`) — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec16-697`)
+
+- [ ] **HYGIENE-2026-697** ruff I001: `companion/models.py` import sorting.
+- [ ] **HYGIENE-2026-698** ruff I001: `companion/prompt_stack.py` import sorting.
+- [ ] **HYGIENE-2026-699** ruff I001: `companion/runtime_events.py` import sorting.
