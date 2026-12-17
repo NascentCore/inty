@@ -709,6 +709,6 @@ Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-699 — gaps
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec17-686`)
 
-- [ ] **HYGIENE-2026-686** `companion/inner_tick_schedule.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-687** `companion/manager.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-688** `companion/manager_factory.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-686** `companion/inner_tick_schedule.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec17-686` / pull/4204.
+- [x] **HYGIENE-2026-687** `companion/manager.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec17-686` / pull/4204.
+- [x] **HYGIENE-2026-688** `companion/manager_factory.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec17-686` / pull/4204.
