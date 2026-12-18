@@ -185,6 +185,31 @@ def build_proactive_chat_transcript_user_marker(
     return f"[SYSTEM PROACTIVE CHAT] {u_seg} {a_seg}"
 
 
+def _proactive_chat_transcript_blocks_scheduling(
+    msgs: list[ChatMessage],
+    config: ProactiveChatConfig,
+) -> bool:
+    if len(msgs) < config.min_transcript_lines:
+        return True
+    if not msgs or msgs[-1].role != "assistant":
+        return True
+    return _last_assistant_ts(msgs) is None
+
+
+def _proactive_chat_exceeded_user_silence_cap(
+    msgs: list[ChatMessage],
+    *,
+    config: ProactiveChatConfig,
+    now: datetime,
+) -> bool:
+    stop_sec = config.stop_after_silence_minutes * 60.0
+    last_real_user = _last_real_user_ts(msgs)
+    if last_real_user is None:
+        return False
+    silence_sec = (now - last_real_user).total_seconds()
+    return silence_sec > stop_sec
+
+
 def next_proactive_chat_wait_seconds(
     store: MemoryStore,
     config: ProactiveChatConfig,
@@ -195,23 +220,18 @@ def next_proactive_chat_wait_seconds(
     msgs = load_transcript_projection_from_store(
         store, TRANSCRIPT_JSONL_REL, TranscriptProjection.FULL
     )
-    if len(msgs) < config.min_transcript_lines:
-        return _NEVER
-
-    if not msgs or msgs[-1].role != "assistant":
+    if _proactive_chat_transcript_blocks_scheduling(msgs, config):
         return _NEVER
 
     last_asst = _last_assistant_ts(msgs)
-    if last_asst is None:
-        return _NEVER
+    assert last_asst is not None
 
     t = now if now is not None else datetime.now(UTC)
     stop_sec = config.stop_after_silence_minutes * 60.0
-    last_real_user = _last_real_user_ts(msgs)
-    if last_real_user is not None:
-        silence_sec = (t - last_real_user).total_seconds()
-        if silence_sec > stop_sec:
-            return _NEVER
+    if _proactive_chat_exceeded_user_silence_cap(
+        msgs, config=config, now=t
+    ):
+        return _NEVER
 
     k = _proactive_rounds_since_last_real_user(msgs)
     rhythm = _combined_rhythm_seconds(

@@ -234,6 +234,25 @@ def _compact_living_sphere_single_pending_batch(
     return True, should_continue
 
 
+def _log_living_sphere_max_batches_per_turn_exceeded(
+    store: MemoryStore,
+    *,
+    scope: str,
+) -> None:
+    rows_after = _read_all_updates(store)
+    state_after = _load_curator_state(store)
+    cursor_after = _curator_curated_through_update_id(state_after)
+    still_pending, _ = _pending_updates_after_cursor(
+        rows_after, curated_through_update_id=cursor_after
+    )
+    if still_pending:
+        logger.error(
+            "living_sphere_curator hit max batches per turn scope={} remaining_pending={}",
+            scope,
+            len(still_pending),
+        )
+
+
 def compact_living_sphere_if_pending(
     store: MemoryStore,
     complete_fn: Callable[[list[dict[str, Any]], str], str],
@@ -259,16 +278,5 @@ def compact_living_sphere_if_pending(
         if not should_continue:
             break
     else:
-        rows_after = _read_all_updates(store)
-        state_after = _load_curator_state(store)
-        cursor_after = _curator_curated_through_update_id(state_after)
-        still_pending, _ = _pending_updates_after_cursor(
-            rows_after, curated_through_update_id=cursor_after
-        )
-        if still_pending:
-            logger.error(
-                "living_sphere_curator hit max batches per turn scope={} remaining_pending={}",
-                scope,
-                len(still_pending),
-            )
+        _log_living_sphere_max_batches_per_turn_exceeded(store, scope=scope)
     return any_ran

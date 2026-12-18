@@ -116,6 +116,19 @@ def _append_inner_tick_proactive_settled_contextual(
         out.append(_system_message(ctx.proactive_life_currents_block))
 
 
+def _append_inner_tick_scheduled_contextual(
+    out: list[dict[str, Any]],
+    ctx: TurnComposeContext,
+) -> None:
+    match ctx.phase:
+        case Phase.BOOTSTRAP:
+            _append_directives(out, ctx)
+            _append_time_zone(out)
+            _append_proactive_clause(out)
+        case Phase.SETTLED:
+            _append_inner_tick_proactive_settled_contextual(out, ctx)
+
+
 def _contextual_slices_for_track(ctx: TurnComposeContext) -> list[dict[str, Any]]:
     """Track/phase-specific contextual slices before operator guidance."""
     out: list[dict[str, Any]] = []
@@ -133,13 +146,7 @@ def _contextual_slices_for_track(ctx: TurnComposeContext) -> list[dict[str, Any]
                 case Phase.SETTLED:
                     _append_inner_tick_proactive_settled_contextual(out, ctx)
         case CompanionTurnTrack.INNER_TICK_SCHEDULED:
-            match ctx.phase:
-                case Phase.BOOTSTRAP:
-                    _append_directives(out, ctx)
-                    _append_time_zone(out)
-                    _append_proactive_clause(out)
-                case Phase.SETTLED:
-                    _append_inner_tick_proactive_settled_contextual(out, ctx)
+            _append_inner_tick_scheduled_contextual(out, ctx)
         case CompanionTurnTrack.INNER_TICK_MONOLOG:
             _append_inner_tick_monolog_contextual(out, ctx)
         case CompanionTurnTrack.INNER_TICK_AUTONOMY:
