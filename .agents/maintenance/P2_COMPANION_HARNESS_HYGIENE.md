@@ -721,6 +721,6 @@ Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-702 — gaps
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec19-703`)
 
-- [ ] **HYGIENE-2026-703** `companion/test_ai_private_manifest_persist.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-704** `companion/test_implicit_sign_on_greeting_llm.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-705** `companion/test_living_sphere_runtime.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-703** `companion/test_ai_private_manifest_persist.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec19-703` / pull/4210.
+- [x] **HYGIENE-2026-704** `companion/test_implicit_sign_on_greeting_llm.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec19-703` / pull/4210.
+- [x] **HYGIENE-2026-705** `companion/test_living_sphere_runtime.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec19-703` / pull/4210.

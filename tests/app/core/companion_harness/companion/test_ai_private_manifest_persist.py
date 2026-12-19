@@ -16,10 +16,6 @@ from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.turn import (
     run_companion_user_chat_turn,
 )
-from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
-    mark_interactive_bootstrap_completed,
-    queue_serving_turn_deps,
-)
 from app.core.companion_harness.loop.config import UserTurnLlmLoopMode
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
@@ -31,6 +27,10 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     STYLE_MD_REL,
     TRANSCRIPT_JSONL_REL,
     USER_MD_REL,
+)
+from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
+    mark_interactive_bootstrap_completed,
+    queue_serving_turn_deps,
 )
 from tests.app.core.companion_harness.companion.companion_scripted_llm import (
     SettledUserChatScriptScenario,

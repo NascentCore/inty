@@ -13,22 +13,18 @@ from unittest.mock import patch
 
 import pytest
 
-from app.core.llms.client import CompanionLLMConfig
 from app.core.companion_harness.companion.llm_runtime_events import (
     record_llm_inference_failure,
+)
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.turn import (
     run_companion_implicit_sign_on_greeting_turn,
 )
 from app.core.companion_harness.companion.turn_deps import CompanionTurnDeps
-from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
-    queue_serving_turn_deps,
-)
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
-)
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
@@ -37,8 +33,12 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     SOUL_MD_REL,
     USER_MD_REL,
 )
+from app.core.llms.client import CompanionLLMConfig
 from app.schemas.implicit_signals import ImplicitSignalBundle
 from app.utils.models_catalog import GenAIModel, resolve_chat_text_model
+from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
+    queue_serving_turn_deps,
+)
 
 
 class _FakeLLMClient:
