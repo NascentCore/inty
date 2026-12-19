@@ -5,12 +5,15 @@ from pathlib import Path
 from typing import Any
 
 from app.core.companion_harness.companion.models import (
+    ChatMessage,
     load_context_meta,
     load_prompt_bundle,
 )
-from app.core.companion_harness.prompt_builder import PromptBuilder
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
+)
 from app.core.companion_harness.companion.scope import CompanionScope
-from app.core.companion_harness.companion.models import ChatMessage
 from app.core.companion_harness.memory.dreaming_consolidation import (
     consolidate_memory_during_dreaming,
 )
@@ -27,10 +30,7 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TECHNO_CORE_MD_REL,
     USER_MD_REL,
 )
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
-)
+from app.core.companion_harness.prompt_builder import PromptBuilder
 from app.core.companion_harness.tools.companion_tool_runtime import (
     build_openai_repl_tools,
     build_openai_repl_tools_inner_tick,
