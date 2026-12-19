@@ -159,6 +159,23 @@ class SqlAlchemyMemoryRepository:
             row, relative_path=relative_path
         )
 
+    @staticmethod
+    def _relative_paths_from_kind_calendar_pairs(
+        pairs: list[tuple[Any, Any]],
+    ) -> list[str]:
+        """Map distinct (document_kind, calendar_date) rows to scope-relative paths."""
+        out: list[str] = []
+        for kind_val, cal in pairs:
+            try:
+                kind = CompanionMemoryDocumentKind(kind_val)
+            except ValueError:
+                continue
+            try:
+                out.append(relative_path_for_kind(kind, cal))
+            except ValueError:
+                continue
+        return sorted(out)
+
     def list_all_relative_paths(self) -> list[str]:
         sql_and, sql_select, SessionLocal, CompanionMemoryDocumentVersion = (
             self._orm()
@@ -180,17 +197,7 @@ class SqlAlchemyMemoryRepository:
         )
         with SessionLocal() as session:
             pairs = list(session.execute(stmt).all())
-        out: list[str] = []
-        for kind_val, cal in pairs:
-            try:
-                kind = CompanionMemoryDocumentKind(kind_val)
-            except ValueError:
-                continue
-            try:
-                out.append(relative_path_for_kind(kind, cal))
-            except ValueError:
-                continue
-        return sorted(out)
+        return self._relative_paths_from_kind_calendar_pairs(pairs)
 
     def append_document(
         self,

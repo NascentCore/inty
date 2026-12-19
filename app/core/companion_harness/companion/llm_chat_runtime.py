@@ -102,6 +102,23 @@ def companion_turn_langsmith_parent_enabled() -> bool:
     return companion_turn_langsmith_parent_enabled_from_app_config()
 
 
+def _langsmith_ls_model_name_for_chat_and_tool(
+    *,
+    chat_model_id_on_provider: str,
+    tool_model_id_on_provider: str,
+) -> str | None:
+    """Return OpenAI-wrapper-style ``ls_model_name`` when at least one model id is set."""
+    cm = chat_model_id_on_provider.strip()
+    tm = tool_model_id_on_provider.strip()
+    if cm and tm and cm != tm:
+        return f"{cm} | {tm}"
+    if cm:
+        return cm
+    if tm:
+        return tm
+    return None
+
+
 def _langsmith_parent_run_extra_metadata(
     *,
     chat_model: GenAIModel,
@@ -128,12 +145,12 @@ def _langsmith_parent_run_extra_metadata(
         "inty_companion_id": (companion_id or "").strip(),
     }
     meta.update(langsmith_slice.parent_metadata_fragment())
-    if cm and tm and cm != tm:
-        meta["ls_model_name"] = f"{cm} | {tm}"
-    elif cm:
-        meta["ls_model_name"] = cm
-    elif tm:
-        meta["ls_model_name"] = tm
+    ls_model_name = _langsmith_ls_model_name_for_chat_and_tool(
+        chat_model_id_on_provider=cm,
+        tool_model_id_on_provider=tm,
+    )
+    if ls_model_name is not None:
+        meta["ls_model_name"] = ls_model_name
     return meta
 
 

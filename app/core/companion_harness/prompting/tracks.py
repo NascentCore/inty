@@ -158,11 +158,10 @@ def _capability_bootstrap_single_llm_system_messages() -> list[dict[str, Any]]:
     return []
 
 
-def _persona_bootstrap_user_turn_system_messages(
-    *,
+def _persona_bootstrap_user_turn_identity_slices(
     bundle: PromptBundle,
-    context: ContextMeta,
 ) -> list[dict[str, Any]]:
+    """Core persona MemDoc slices for bootstrap user-turn system messages."""
     out: list[dict[str, Any]] = [
         _system_message(bundle.identity.strip()),
         _system_message(bundle.soul.strip()),
@@ -174,25 +173,34 @@ def _persona_bootstrap_user_turn_system_messages(
         out.append(_system_message(bundle.living_sphere_md.strip()))
     out.append(_system_message(_living_sphere_persistence_clause()))
     out.append(_system_message(bundle.user_md.strip()))
-    if experience_profile_injects_private_memory(context.context_mode):
-        if bundle.memory_daily_today_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_DAILY_GIST
-                    + bundle.memory_daily_today_md.strip()
-                )
-            )
-        if bundle.memory_md.strip():
-            out.append(
-                _system_message(
-                    MEMORY_SYSTEM_HEADING_SEMANTIC + bundle.memory_md.strip()
-                )
-            )
-    out.append(_system_message(load_bootstrap_spec_text()))
-    out.append(_system_message(build_bootstrap_tool_call_section()))
+    return out
+
+
+def _persona_bootstrap_interactive_spec_slices() -> list[dict[str, Any]]:
+    """Interactive bootstrap spec, tool-call section, and template reference blocks."""
+    out: list[dict[str, Any]] = [
+        _system_message(load_bootstrap_spec_text()),
+        _system_message(build_bootstrap_tool_call_section()),
+    ]
     for block in build_interactive_bootstrap_template_reference_parts():
         out.append(_system_message(block))
     return out
+
+
+def _persona_bootstrap_user_turn_system_messages(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> list[dict[str, Any]]:
+    return [
+        *_persona_bootstrap_user_turn_identity_slices(bundle),
+        *_persona_settled_user_turn_optional_memory_slices(
+            bundle=bundle,
+            context=context,
+            include_significance_perception_slice=False,
+        ),
+        *_persona_bootstrap_interactive_spec_slices(),
+    ]
 
 
 def _output_bootstrap_single_llm_system_messages() -> list[dict[str, Any]]:

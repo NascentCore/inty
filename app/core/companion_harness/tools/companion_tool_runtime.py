@@ -422,6 +422,20 @@ def tool_memory_store_mkdir(store: MemoryStore, relative_path: str) -> str:
 # feed autonomy experience back into companion hidden state (epic #3700).
 
 
+def _techno_core_record_event_parse_visibility(
+    raw_vis: Any,
+) -> tuple[str | None, Visibility]:
+    """Parse optional ``visibility`` tool argument; default PRIVATE when omitted."""
+    if raw_vis is None:
+        return None, Visibility.PRIVATE
+    if not isinstance(raw_vis, str):
+        return "ERROR: visibility must be a string or omitted", Visibility.PRIVATE
+    try:
+        return None, Visibility(raw_vis.strip())
+    except ValueError:
+        return f"ERROR: invalid visibility {raw_vis!r}", Visibility.PRIVATE
+
+
 def _techno_core_record_event_parse_required(
     store: MemoryStore, arguments: dict[str, Any]
 ) -> tuple[str | None, Sphere | None, str | None, Visibility | None]:
@@ -436,15 +450,11 @@ def _techno_core_record_event_parse_required(
     except ValueError:
         return f"ERROR: invalid sphere {raw_sphere!r}", None, None, None
 
-    raw_vis = arguments.get("visibility")
-    visibility: Visibility = Visibility.PRIVATE
-    if raw_vis is not None:
-        if not isinstance(raw_vis, str):
-            return "ERROR: visibility must be a string or omitted", None, None, None
-        try:
-            visibility = Visibility(raw_vis.strip())
-        except ValueError:
-            return f"ERROR: invalid visibility {raw_vis!r}", None, None, None
+    vis_err, visibility = _techno_core_record_event_parse_visibility(
+        arguments.get("visibility")
+    )
+    if vis_err is not None:
+        return vis_err, None, None, None
 
     cid = store.scope.companion_id.strip()
     if not cid:
