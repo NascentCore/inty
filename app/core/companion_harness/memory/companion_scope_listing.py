@@ -14,6 +14,23 @@ from app.models.companion_memory_documents import CompanionMemoryDocumentVersion
 # TODO(scope-listing-due-filter): Narrow to scopes due for dreaming/monolog — #3423.
 
 
+def _companion_scope_from_registry_row(
+    user_id: object,
+    companion_id: object,
+    chat_id: object,
+) -> CompanionScope | None:
+    uid = str(user_id or "").strip()
+    aid = str(companion_id or "").strip()
+    cid = str(chat_id or "").strip()
+    if not uid or not aid or not cid:
+        return None
+    return CompanionScope(
+        user_id=uid,
+        companion_id=aid,
+        chat_id=cid,
+    )
+
+
 async def list_companion_memory_scopes(
     db: AsyncSession,
 ) -> list[CompanionScope]:
@@ -32,16 +49,11 @@ async def list_companion_memory_scopes(
     )
     scopes: list[CompanionScope] = []
     for user_id, companion_id, chat_id in result.all():
-        uid = str(user_id or "").strip()
-        aid = str(companion_id or "").strip()
-        cid = str(chat_id or "").strip()
-        if not uid or not aid or not cid:
-            continue
-        scopes.append(
-            CompanionScope(
-                user_id=uid,
-                companion_id=aid,
-                chat_id=cid,
-            )
+        scope = _companion_scope_from_registry_row(
+            user_id,
+            companion_id,
+            chat_id,
         )
+        if scope is not None:
+            scopes.append(scope)
     return scopes
