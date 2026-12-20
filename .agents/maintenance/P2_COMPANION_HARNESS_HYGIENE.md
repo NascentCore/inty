@@ -733,6 +733,6 @@ Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-705 — no o
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec20-706`)
 
-- [ ] **HYGIENE-2026-706** `companion/llm_chat_runtime.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-707** `companion/schedule_queue.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-708** `companion/dreaming_observability.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-706** `companion/llm_chat_runtime.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec20-706` / pull/4213.
+- [x] **HYGIENE-2026-707** `companion/schedule_queue.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec20-706` / pull/4213.
+- [x] **HYGIENE-2026-708** `companion/dreaming_observability.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec20-706` / pull/4213.
