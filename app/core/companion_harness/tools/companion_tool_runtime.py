@@ -542,6 +542,23 @@ def tool_techno_core_record_event(
     return f"OK recorded techno_core event_id={event.event_id}"
 
 
+def _living_sphere_chat_tool_ev_kwargs(change_request: str) -> dict[str, Any]:
+    ev_kwargs: dict[str, Any] = {
+        "change_request": change_request,
+        "source": "chat_tool",
+    }
+    bind = companion_llm_runtime_event_bind_ctx.get()
+    if bind is None:
+        return ev_kwargs
+    trace = bind.trace_id.strip()
+    if trace:
+        ev_kwargs["trace_id"] = trace
+    um = bind.user_msg_uuid.strip()
+    if um:
+        ev_kwargs["user_msg_uuid"] = um
+    return ev_kwargs
+
+
 def tool_living_sphere_record_update(
     store: MemoryStore, arguments: dict[str, Any]
 ) -> str:
@@ -552,18 +569,7 @@ def tool_living_sphere_record_update(
     cid = store.scope.companion_id.strip()
     if not cid:
         return f"ERROR: missing companion scope for {LIVING_SPHERE_RECORD_UPDATE_TOOL_NAME}"
-    ev_kwargs: dict[str, Any] = {
-        "change_request": raw_change,
-        "source": "chat_tool",
-    }
-    bind = companion_llm_runtime_event_bind_ctx.get()
-    if bind is not None:
-        trace = bind.trace_id.strip()
-        if trace:
-            ev_kwargs["trace_id"] = trace
-        um = bind.user_msg_uuid.strip()
-        if um:
-            ev_kwargs["user_msg_uuid"] = um
+    ev_kwargs = _living_sphere_chat_tool_ev_kwargs(raw_change)
     try:
         update = LivingSphereUpdate.model_validate(ev_kwargs)
     except ValidationError as exc:

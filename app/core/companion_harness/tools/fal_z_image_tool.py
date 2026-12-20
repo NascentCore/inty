@@ -287,6 +287,33 @@ def _validate_modify_image_source(
     return None
 
 
+def _resolve_modify_image_source_from_workspace_path(
+    store: MemoryStore,
+    source_path: Path,
+    gcs_base: str,
+) -> _ModifyImageSourceResolution:
+    source_rel_for_index = relative_path_under_workspace(store, source_path)
+    source_asset = find_latest_asset_by_local_relative_path(
+        store, source_rel_for_index
+    )
+    source_asset_id: str | None = None
+    source_persona_revision_id: str | None = None
+    if source_asset is not None:
+        source_asset_id = str(source_asset.get("asset_id") or "") or None
+        source_persona_revision_id = (
+            str(source_asset.get("persona_revision_id") or "") or None
+        )
+    image_url_for_fal = _upload_local_image_file_to_gcs_for_fal(
+        source_path, gcs_base
+    )
+    return _ModifyImageSourceResolution(
+        image_url_for_fal=image_url_for_fal,
+        source_asset_id=source_asset_id,
+        source_persona_revision_id=source_persona_revision_id,
+        source_rel_for_index=source_rel_for_index,
+    )
+
+
 def _resolve_modify_image_source(
     store: MemoryStore,
     *,
@@ -296,25 +323,10 @@ def _resolve_modify_image_source(
 ) -> _ModifyImageSourceResolution:
     """Map workspace path or external URL to Fal image_url and index provenance."""
     if source_path is not None:
-        source_rel_for_index = relative_path_under_workspace(store, source_path)
-        source_asset = find_latest_asset_by_local_relative_path(
-            store, source_rel_for_index
-        )
-        source_asset_id: str | None = None
-        source_persona_revision_id: str | None = None
-        if source_asset is not None:
-            source_asset_id = str(source_asset.get("asset_id") or "") or None
-            source_persona_revision_id = (
-                str(source_asset.get("persona_revision_id") or "") or None
-            )
-        image_url_for_fal = _upload_local_image_file_to_gcs_for_fal(
-            source_path, gcs_base
-        )
-        return _ModifyImageSourceResolution(
-            image_url_for_fal=image_url_for_fal,
-            source_asset_id=source_asset_id,
-            source_persona_revision_id=source_persona_revision_id,
-            source_rel_for_index=source_rel_for_index,
+        return _resolve_modify_image_source_from_workspace_path(
+            store,
+            source_path,
+            gcs_base,
         )
     assert source_image_url is not None
     return _ModifyImageSourceResolution(

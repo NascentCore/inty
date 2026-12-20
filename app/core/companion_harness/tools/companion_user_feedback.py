@@ -189,6 +189,19 @@ def resolve_user_turn_correlation() -> UserTurnCorrelation:
     )
 
 
+def _feedback_snapshot_truncated_memory_docs(
+    store: MemoryStore,
+) -> dict[str, str]:
+    memory_docs: dict[str, str] = {}
+    for rel in SNAPSHOT_DOC_PATHS:
+        if rel == CONTEXT_JSON_REL:
+            continue
+        body = store.read_document_if_exists(rel)
+        if body:
+            memory_docs[rel] = truncate_text(body, MEMORY_DOC_MAX_CHARS)
+    return memory_docs
+
+
 def build_harness_snapshot(
     store: MemoryStore,
     feedback_input: UserFeedbackInput,
@@ -197,13 +210,7 @@ def build_harness_snapshot(
     scope = store.scope
     context_json = store.read_document_if_exists(CONTEXT_JSON_REL) or ""
     transcript_raw = store.read_document_if_exists(TRANSCRIPT_REL) or ""
-    memory_docs: dict[str, str] = {}
-    for rel in SNAPSHOT_DOC_PATHS:
-        if rel == CONTEXT_JSON_REL:
-            continue
-        body = store.read_document_if_exists(rel)
-        if body:
-            memory_docs[rel] = truncate_text(body, MEMORY_DOC_MAX_CHARS)
+    memory_docs = _feedback_snapshot_truncated_memory_docs(store)
     return HarnessSnapshot(
         feedback_id=feedback_id,
         ts=utc_iso_ts(),

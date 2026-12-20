@@ -273,6 +273,47 @@ def _append_runtime_channel_system_extras(
     return out
 
 
+def _extend_settled_inner_tick_chat_core_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> None:
+    """Append settled-phase capability, persona, and proactive inner-tick output slices."""
+    out.extend(
+        _capability_system_messages(
+            bundle=bundle,
+            tools_on=False,
+            chat_branch_no_tool_api=False,
+            tool_side_compact=False,
+            inner_tick_turn=True,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _persona_system_messages(
+            bundle=bundle,
+            context=context,
+            inner_tick_turn=True,
+            skip_memory_blocks=False,
+            include_significance_perception_slice=False,
+            interactive_bootstrap_active=False,
+        )
+    )
+    out.extend(
+        _output_system_messages(
+            inner_tick_turn=True,
+            tick_proactive=True,
+            tools_on=False,
+            tool_side_compact=False,
+            async_foreground_chat_stack=False,
+            interactive_bootstrap_active=False,
+            include_significance_perception_slice=False,
+            chat_branch_no_tool_api=False,
+        )
+    )
+
+
 @dataclass(frozen=True)
 class PromptBuilder:
     """Assembles ``PromptPlan`` for queue-served single-LLM user chat (settled + bootstrap).
@@ -526,37 +567,10 @@ class PromptBuilder:
         out: list[dict[str, Any]] = []
         out.extend(_doctrine_system_messages())
         out.extend(_auxiliary_system_messages())
-        out.extend(
-            _capability_system_messages(
-                bundle=self.bundle,
-                tools_on=False,
-                chat_branch_no_tool_api=False,
-                tool_side_compact=False,
-                inner_tick_turn=True,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _persona_system_messages(
-                bundle=self.bundle,
-                context=self.context,
-                inner_tick_turn=True,
-                skip_memory_blocks=False,
-                include_significance_perception_slice=False,
-                interactive_bootstrap_active=False,
-            )
-        )
-        out.extend(
-            _output_system_messages(
-                inner_tick_turn=True,
-                tick_proactive=True,
-                tools_on=False,
-                tool_side_compact=False,
-                async_foreground_chat_stack=False,
-                interactive_bootstrap_active=False,
-                include_significance_perception_slice=False,
-                chat_branch_no_tool_api=False,
-            )
+        _extend_settled_inner_tick_chat_core_slices(
+            out,
+            bundle=self.bundle,
+            context=self.context,
         )
         return out
 

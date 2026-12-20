@@ -665,6 +665,32 @@ def _sync_langsmith_parent_run_after_end(
     )
 
 
+def _langsmith_parent_run_post_after_patch_failure(
+    root_run: Any,
+    *,
+    ls_end_source: str,
+    ls_tid: str,
+    ls_rid: str,
+    th_name: str,
+) -> bool:
+    try:
+        root_run.post()
+    except Exception as exc2:
+        logger.warning(
+            "companion_turn_langsmith_parent post after patch failure failed "
+            "ls_end_source={!r} thread={} ls_trace_id={} ls_run_id={} err={}",
+            ls_end_source,
+            th_name,
+            ls_tid,
+            ls_rid,
+            exc2,
+        )
+        _unregister_open_langsmith_parent_run(root_run)
+        return False
+    _unregister_open_langsmith_parent_run(root_run)
+    return True
+
+
 def _patch_langsmith_parent_run_after_end_or_post(
     root_run: Any,
     *,
@@ -686,20 +712,13 @@ def _patch_langsmith_parent_run_after_end_or_post(
             ls_rid,
             exc,
         )
-        try:
-            root_run.post()
-        except Exception as exc2:
-            logger.warning(
-                "companion_turn_langsmith_parent post after patch failure failed "
-                "ls_end_source={!r} thread={} ls_trace_id={} ls_run_id={} err={}",
-                ls_end_source,
-                th_name,
-                ls_tid,
-                ls_rid,
-                exc2,
-            )
-            _unregister_open_langsmith_parent_run(root_run)
-            return False
+        return _langsmith_parent_run_post_after_patch_failure(
+            root_run,
+            ls_end_source=ls_end_source,
+            ls_tid=ls_tid,
+            ls_rid=ls_rid,
+            th_name=th_name,
+        )
     _unregister_open_langsmith_parent_run(root_run)
     return True
 
