@@ -709,6 +709,6 @@ Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-708 (#4213) 
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec21-709`)
 
-- [ ] **HYGIENE-2026-709** `tools/test_tools.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-710** `tools/test_image_gate_generated_meta.py`: ruff I001 import sort.
-- [ ] **HYGIENE-2026-711** `tools/test_techno_core_record_event_tool.py`: ruff I001 import sort.
+- [x] **HYGIENE-2026-709** `tools/test_tools.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec21-709` / pull/4216.
+- [x] **HYGIENE-2026-710** `tools/test_image_gate_generated_meta.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec21-709` / pull/4216.
+- [x] **HYGIENE-2026-711** `tools/test_techno_core_record_event_tool.py`: ruff I001 import sort. Fixed in `cursor/agent-maintenance-tasks-dec21-709` / pull/4216.
