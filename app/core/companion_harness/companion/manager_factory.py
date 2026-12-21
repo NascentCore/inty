@@ -68,27 +68,30 @@ def companion_runtime_config_fingerprint() -> str:
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:32]
 
 
-def companion_config_for_resolved_model(
-    resolved_chat_model: GenAIModel,
-    resolved_tool_model: GenAIModel,
-) -> CompanionConfig:
-    """Assemble ``CompanionConfig`` from global harness yaml and resolved chat/tool models."""
-    cfg = global_config_loaded_from_config_yaml
-    harness = cfg.agent.companion_harness
-    api_key = cfg.agent.chat_llm_api_key or cfg.agent.api_key
+def _async_chat_front_timeout_sec_from_env() -> float:
     timeout_raw = os.getenv(
         "INTY_V2_PROTO_ASYNC_CHAT_FRONT_TIMEOUT_SEC",
         "600",
     ).strip()
     try:
-        async_chat_timeout = float(timeout_raw) if timeout_raw else 600.0
+        return float(timeout_raw) if timeout_raw else 600.0
     except ValueError:
-        async_chat_timeout = 600.0
+        return 600.0
+
+
+def _companion_llm_config_for_models(
+    *,
+    resolved_chat_model: GenAIModel,
+    resolved_tool_model: GenAIModel,
+    api_key: str,
+    api_base: str,
+    async_chat_timeout: float,
+) -> CompanionLLMConfig:
     chat_m = resolved_chat_model
     tool_m = resolved_tool_model
-    llm = CompanionLLMConfig(
+    return CompanionLLMConfig(
         api_key=api_key,
-        api_base=cfg.agent.chat_llm_base_url or cfg.agent.base_url,
+        api_base=api_base,
         default_model=chat_m,
         chat_model=chat_m,
         tool_model=tool_m,
@@ -98,11 +101,31 @@ def companion_config_for_resolved_model(
         soul_model=chat_m,
         async_chat_front_timeout_sec=async_chat_timeout,
     )
-    tc_raw = harness.transcript.compaction
-    transcript_compaction = (
-        TranscriptCompactionConfig.model_validate(tc_raw)
-        if tc_raw is not None
-        else None
+
+
+def _transcript_compaction_config(tc_raw: object) -> TranscriptCompactionConfig | None:
+    if tc_raw is None:
+        return None
+    return TranscriptCompactionConfig.model_validate(tc_raw)
+
+
+def companion_config_for_resolved_model(
+    resolved_chat_model: GenAIModel,
+    resolved_tool_model: GenAIModel,
+) -> CompanionConfig:
+    """Assemble ``CompanionConfig`` from global harness yaml and resolved chat/tool models."""
+    cfg = global_config_loaded_from_config_yaml
+    harness = cfg.agent.companion_harness
+    api_key = cfg.agent.chat_llm_api_key or cfg.agent.api_key
+    llm = _companion_llm_config_for_models(
+        resolved_chat_model=resolved_chat_model,
+        resolved_tool_model=resolved_tool_model,
+        api_key=api_key,
+        api_base=cfg.agent.chat_llm_base_url or cfg.agent.base_url,
+        async_chat_timeout=_async_chat_front_timeout_sec_from_env(),
+    )
+    transcript_compaction = _transcript_compaction_config(
+        harness.transcript.compaction
     )
     db_url = (cfg.database.url or "").strip()
     if not db_url:
