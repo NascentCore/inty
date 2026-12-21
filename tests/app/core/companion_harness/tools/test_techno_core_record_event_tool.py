@@ -5,7 +5,6 @@ import uuid
 
 import pytest
 
-from app.core.llms.client import CompanionLLMConfig
 from app.core.companion_harness.companion.manager import (
     CompanionConfig,
     CompanionManager,
@@ -19,6 +18,7 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
 from app.core.companion_harness.tools.companion_tool_runtime import (
     execute_tool_call,
 )
+from app.core.llms.client import CompanionLLMConfig
 from app.techno_core.models import TECHNO_CORE_RECORD_EVENT_TOOL_NAME
 from tests.app.core.companion_harness.companion_memory_registry_dsn import (
     companion_memory_registry_dsn,
