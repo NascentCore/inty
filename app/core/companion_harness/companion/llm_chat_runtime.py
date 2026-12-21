@@ -742,6 +742,35 @@ def _log_langsmith_companion_parent_run_end_start(
     )
 
 
+def _end_companion_turn_root_run_tree_or_log_failure(
+    root_run: Any,
+    *,
+    error: str | None,
+    outputs: dict[str, Any] | None,
+    ls_end_source: str,
+    ls_tid: str,
+    ls_rid: str,
+    th_name: str,
+) -> bool:
+    """End the LangSmith parent run tree; return False when end raises."""
+    try:
+        _end_langsmith_parent_run_tree(
+            root_run, error=error, outputs=outputs
+        )
+    except Exception as exc:
+        logger.warning(
+            "companion_turn_langsmith_parent end failed ls_end_source={!r} thread={} "
+            "ls_trace_id={} ls_run_id={} err={}",
+            ls_end_source,
+            th_name,
+            ls_tid,
+            ls_rid,
+            exc,
+        )
+        return False
+    return True
+
+
 def end_companion_turn_root_run_safe(
     root_run: Any,
     *,
@@ -760,20 +789,15 @@ def end_companion_turn_root_run_safe(
         ls_rid=ls_rid,
         had_error=error is not None,
     )
-    try:
-        _end_langsmith_parent_run_tree(
-            root_run, error=error, outputs=outputs
-        )
-    except Exception as exc:
-        logger.warning(
-            "companion_turn_langsmith_parent end failed ls_end_source={!r} thread={} "
-            "ls_trace_id={} ls_run_id={} err={}",
-            ls_end_source,
-            th_name,
-            ls_tid,
-            ls_rid,
-            exc,
-        )
+    if not _end_companion_turn_root_run_tree_or_log_failure(
+        root_run,
+        error=error,
+        outputs=outputs,
+        ls_end_source=ls_end_source,
+        ls_tid=ls_tid,
+        ls_rid=ls_rid,
+        th_name=th_name,
+    ):
         return
     _sync_langsmith_parent_run_after_end(
         root_run,

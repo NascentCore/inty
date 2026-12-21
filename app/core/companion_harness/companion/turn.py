@@ -348,6 +348,33 @@ async def _invoke_companion_turn_plugin(
     )
 
 
+async def _invoke_companion_turn_plugin_with_langsmith_parent_end(
+    *,
+    binding: _CompanionTurnLangsmithParentBinding,
+    prepared: CompanionTurnLoopInput,
+    track: CompanionTurnTrack,
+    t_loop_start: float,
+) -> _CompanionTurnAgenticLoopOutcome:
+    """Run the track plugin and end the LangSmith parent run on success or failure."""
+    try:
+        return await _invoke_companion_turn_plugin(
+            prepared=prepared,
+            track=track,
+            t_loop_start=t_loop_start,
+        )
+    except BaseException as exc:
+        end_companion_turn_root_run_safe(
+            binding.parent_run,
+            error=repr(exc),
+            ls_end_source="run_turn_sync_exc",
+        )
+        raise
+    else:
+        end_companion_turn_root_run_safe(
+            binding.parent_run, ls_end_source="run_turn_sync_ok"
+        )
+
+
 async def _run_companion_turn_agentic_loop(
     *,
     prepared: CompanionTurnLoopInput,
@@ -373,23 +400,12 @@ async def _run_companion_turn_agentic_loop(
         track=track,
     )
     with binding.tracing_context:
-        try:
-            return await _invoke_companion_turn_plugin(
-                prepared=prepared,
-                track=track,
-                t_loop_start=t_loop_start,
-            )
-        except BaseException as exc:
-            end_companion_turn_root_run_safe(
-                binding.parent_run,
-                error=repr(exc),
-                ls_end_source="run_turn_sync_exc",
-            )
-            raise
-        else:
-            end_companion_turn_root_run_safe(
-                binding.parent_run, ls_end_source="run_turn_sync_ok"
-            )
+        return await _invoke_companion_turn_plugin_with_langsmith_parent_end(
+            binding=binding,
+            prepared=prepared,
+            track=track,
+            t_loop_start=t_loop_start,
+        )
 
 
 def _companion_turn_transcript_relative_path(

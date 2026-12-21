@@ -1391,9 +1391,22 @@ async def _tool_bg_run_openai_tool_call_loop(
         working_messages=working_messages,
         handlers=handlers,
     )
+    return _tool_bg_openai_loop_result_unless_aborted(
+        loop_result=loop_result,
+        run_ctx=run_ctx,
+        turn_capture=handlers.turn_capture,
+    )
+
+
+def _tool_bg_openai_loop_result_unless_aborted(
+    *,
+    loop_result: Any,
+    run_ctx: _ToolBgLoopRunContext,
+    turn_capture: ToolBgTurnCapture,
+) -> tuple[Any, ToolBgTurnCapture] | None:
+    """Return loop capture when the OpenAI tool loop completed and the run was not aborted."""
     if loop_result is None:
         return None
-
     if is_tool_background_aborted(run_ctx.user_msg_uuid):
         logger.debug(
             "repl.turn.bg aborted before append trace_id={} user_msg_uuid={}",
@@ -1401,7 +1414,7 @@ async def _tool_bg_run_openai_tool_call_loop(
             run_ctx.user_msg_uuid,
         )
         return None
-    return loop_result, handlers.turn_capture
+    return loop_result, turn_capture
 
 
 def _tool_bg_log_delivery_policy_summary(

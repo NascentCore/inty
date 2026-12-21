@@ -756,11 +756,10 @@ def _maybe_compact_living_sphere_during_dreaming(
     return True
 
 
-def _indexed_dreaming_document_updates(
-    curator_input: DreamingCuratorInput,
+def _index_dreaming_document_updates_by_path(
     updates: list[DreamingDocumentUpdate],
 ) -> dict[str, DreamingDocumentUpdate]:
-    """Index dreaming updates by path; validate required set before any store write."""
+    """Build path index; reject duplicate relative paths."""
     by_path: dict[str, DreamingDocumentUpdate] = {}
     for update in updates:
         if update.relative_path in by_path:
@@ -768,7 +767,14 @@ def _indexed_dreaming_document_updates(
                 f"duplicate dreaming document update for {update.relative_path!r}"
             )
         by_path[update.relative_path] = update
+    return by_path
 
+
+def _validate_indexed_dreaming_document_updates(
+    curator_input: DreamingCuratorInput,
+    by_path: dict[str, DreamingDocumentUpdate],
+) -> None:
+    """Ensure indexed updates match required paths and include at least one write."""
     missing = [
         path for path in curator_input.required_paths if path not in by_path
     ]
@@ -787,6 +793,15 @@ def _indexed_dreaming_document_updates(
         by_path[rel].content_changed for rel in curator_input.required_paths
     ):
         raise ValueError("no content_changed=true dreaming document updates")
+
+
+def _indexed_dreaming_document_updates(
+    curator_input: DreamingCuratorInput,
+    updates: list[DreamingDocumentUpdate],
+) -> dict[str, DreamingDocumentUpdate]:
+    """Index dreaming updates by path; validate required set before any store write."""
+    by_path = _index_dreaming_document_updates_by_path(updates)
+    _validate_indexed_dreaming_document_updates(curator_input, by_path)
     return by_path
 
 
@@ -938,6 +953,49 @@ def _one_shot_dreaming_curator_llm_round(
     return any_curation
 
 
+def _log_dreaming_one_shot_consolidation_start(
+    *,
+    ws: str,
+    rows: list[ChatMessage],
+    curator_input: DreamingCuratorInput,
+) -> None:
+    logger.info(
+        "dreaming_consolidation one_shot start ws={} rows={} paths={} chars={}",
+        ws,
+        len(rows),
+        len(curator_input.required_paths),
+        len(curator_input.transcript_block),
+    )
+
+
+def _dreaming_one_shot_curator_and_living_sphere(
+    *,
+    store: MemoryStore,
+    curator_input: DreamingCuratorInput,
+    llm_client: LlmClient,
+    complete_fn: Callable[[list[dict[str, Any]], str], str],
+    langsmith_extra: dict[str, Any],
+    tool_bg_idle_event: Event,
+    ws: str,
+) -> bool:
+    """Run one-shot curator LLM round; optionally compact LivingSphere during dreaming."""
+    any_curation = _one_shot_dreaming_curator_llm_round(
+        store,
+        curator_input,
+        llm_client,
+        langsmith_extra,
+        ws,
+    )
+    if _maybe_compact_living_sphere_during_dreaming(
+        store,
+        complete_fn,
+        tool_bg_idle_event=tool_bg_idle_event,
+        ws=ws,
+    ):
+        any_curation = True
+    return any_curation
+
+
 def _consolidate_memory_one_shot(
     store: MemoryStore,
     rows: list[ChatMessage],
@@ -952,29 +1010,21 @@ def _consolidate_memory_one_shot(
     t_all = time.perf_counter()
     ws = store.scope.registry_key()
     curator_input = _build_dreaming_curator_input(store, rows)
-    logger.info(
-        "dreaming_consolidation one_shot start ws={} rows={} paths={} chars={}",
-        ws,
-        len(rows),
-        len(curator_input.required_paths),
-        len(curator_input.transcript_block),
+    _log_dreaming_one_shot_consolidation_start(
+        ws=ws,
+        rows=rows,
+        curator_input=curator_input,
     )
 
-    any_curation = _one_shot_dreaming_curator_llm_round(
-        store,
-        curator_input,
-        llm_client,
-        langsmith_extra,
-        ws,
-    )
-
-    if _maybe_compact_living_sphere_during_dreaming(
-        store,
-        complete_fn,
+    any_curation = _dreaming_one_shot_curator_and_living_sphere(
+        store=store,
+        curator_input=curator_input,
+        llm_client=llm_client,
+        complete_fn=complete_fn,
+        langsmith_extra=langsmith_extra,
         tool_bg_idle_event=tool_bg_idle_event,
         ws=ws,
-    ):
-        any_curation = True
+    )
 
     logger.info(
         "dreaming_consolidation done total_ms={:.0f} ws={} curated={}",

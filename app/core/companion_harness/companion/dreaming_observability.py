@@ -69,23 +69,22 @@ def build_inner_tick_dreaming_runtime_event_record(
     }
 
 
-@contextmanager
-def dreaming_batch_langsmith_scope(
+def _create_dreaming_batch_langsmith_parent_run(
     *,
     session: CompanionSession,
     inty_trace_id: str,
     candidate: DreamingCandidate,
     parent_run_enabled: bool | None,
-) -> Iterator[tuple[Any | None, CompanionTurnLangsmithSlice]]:
-    """Open a LangSmith parent run for one dreaming memory batch."""
+    langsmith_slice: CompanionTurnLangsmithSlice,
+) -> Any | None:
+    """Create the optional LangSmith parent run for one dreaming memory batch."""
     from app.core.companion_harness.companion.llm_chat_runtime import (
         create_companion_turn_root_run,
     )
 
-    langsmith_slice = resolve_langsmith_slice_for_session(session)
     chat_model = session.llm_client.resolve_model("chat")
     tool_model = session.llm_client.resolve_model("tool")
-    root = create_companion_turn_root_run(
+    return create_companion_turn_root_run(
         inty_trace_id=inty_trace_id,
         user_msg_uuid=candidate.boundary_uuid,
         chat_model=chat_model,
@@ -96,6 +95,25 @@ def dreaming_batch_langsmith_scope(
         inner_tick_turn=True,
         inner_tick_activity=InnerTickActivity.DREAMING,
         transcript_newest_message_uuid=candidate.boundary_uuid,
+        langsmith_slice=langsmith_slice,
+    )
+
+
+@contextmanager
+def dreaming_batch_langsmith_scope(
+    *,
+    session: CompanionSession,
+    inty_trace_id: str,
+    candidate: DreamingCandidate,
+    parent_run_enabled: bool | None,
+) -> Iterator[tuple[Any | None, CompanionTurnLangsmithSlice]]:
+    """Open a LangSmith parent run for one dreaming memory batch."""
+    langsmith_slice = resolve_langsmith_slice_for_session(session)
+    root = _create_dreaming_batch_langsmith_parent_run(
+        session=session,
+        inty_trace_id=inty_trace_id,
+        candidate=candidate,
+        parent_run_enabled=parent_run_enabled,
         langsmith_slice=langsmith_slice,
     )
     if root is not None:
