@@ -8,9 +8,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-
 from app.core.companion_harness.companion.proactive_chat_envelope import (
     PROACTIVE_CHAT_RESPONSE_FORMAT,
+)
+from app.core.companion_harness.companion.schedule_queue import (
+    scheduled_task_synthetic_user_text,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.turn import (
@@ -18,16 +20,9 @@ from app.core.companion_harness.companion.turn import (
     run_companion_inner_tick_scheduled_turn,
 )
 from app.core.companion_harness.companion.turn_deps import CompanionTurnDeps
-from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
-    queue_serving_turn_deps,
-)
-from app.core.companion_harness.companion.schedule_queue import (
-    scheduled_task_synthetic_user_text,
-)
 from app.core.companion_harness.llm.chat_completions import (
     create_chat_completion_sync,
 )
-from app.core.llms.client import CompanionLLMConfig
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     IDENTITY_MD_REL,
@@ -36,7 +31,11 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_JSONL_REL,
     USER_MD_REL,
 )
+from app.core.llms.client import CompanionLLMConfig
 from app.utils.models_catalog import GenAIModel, resolve_chat_text_model
+from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
+    queue_serving_turn_deps,
+)
 
 
 def _proactive_envelope_content(*, output_to_user: bool, message: str) -> str:
