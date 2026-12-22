@@ -40,6 +40,7 @@ from app.core.companion_harness.companion.bootstrap import (
     tool_companion_set_experience_profile,
 )
 from app.db.session import AsyncSessionLocal
+from app.schemas.user import UserProfileSnapshot
 from app.services.user_profile_persistence import persist_user_profile_snapshot
 from app.core.companion_harness.companion.models import (
     ChatMessage,
@@ -1002,6 +1003,41 @@ def _dispatch_bootstrap_user_interactive_complete(
     return tool_companion_bootstrap_user_interactive_complete(store, raw_note)
 
 
+def _recorded_user_profile_field_labels(
+    snapshot: UserProfileSnapshot,
+) -> list[str]:
+    return [
+        label
+        for label, val in (
+            ("gender", snapshot.gender),
+            ("age_group", snapshot.age_group),
+            ("location", snapshot.location),
+            ("iana_timezone", snapshot.iana_timezone),
+        )
+        if val is not None and val != ""
+    ]
+
+
+async def _persist_companion_user_profile_snapshot(
+    *,
+    store: MemoryStore,
+    user_id: str,
+    snapshot: UserProfileSnapshot,
+) -> str | None:
+    """Persist profile snapshot; ``None`` on success, error line on failure."""
+    try:
+        async with AsyncSessionLocal() as db:
+            await persist_user_profile_snapshot(
+                db,
+                user_id=user_id,
+                snapshot=snapshot,
+                memory_store=store,
+            )
+    except ValueError as exc:
+        return f"ERROR: {exc}"
+    return None
+
+
 async def _dispatch_companion_record_user_profile(
     store: MemoryStore,
     arguments: dict[str, Any],
@@ -1014,26 +1050,14 @@ async def _dispatch_companion_record_user_profile(
     if not user_id:
         return "ERROR: missing user scope for companion_record_user_profile"
     snapshot = tool_input.to_snapshot()
-    try:
-        async with AsyncSessionLocal() as db:
-            await persist_user_profile_snapshot(
-                db,
-                user_id=user_id,
-                snapshot=snapshot,
-                memory_store=store,
-            )
-    except ValueError as exc:
-        return f"ERROR: {exc}"
-    recorded = [
-        label
-        for label, val in (
-            ("gender", snapshot.gender),
-            ("age_group", snapshot.age_group),
-            ("location", snapshot.location),
-            ("iana_timezone", snapshot.iana_timezone),
-        )
-        if val is not None and val != ""
-    ]
+    persist_error = await _persist_companion_user_profile_snapshot(
+        store=store,
+        user_id=user_id,
+        snapshot=snapshot,
+    )
+    if persist_error is not None:
+        return persist_error
+    recorded = _recorded_user_profile_field_labels(snapshot)
     return f"OK recorded user profile fields: {', '.join(recorded)}"
 
 

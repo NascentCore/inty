@@ -1124,16 +1124,13 @@ async def _run_companion_turn_agentic_phase(
     inner_tick_turn = runtime_flags.inner_tick_turn
     route_inner_activity = runtime_flags.route_inner_activity
     implicit_sign_on_turn = runtime_flags.implicit_sign_on_turn
-    llm_runtime_bind_token: (
-        contextvars.Token[LlmRuntimeEventBind | None] | None
-    ) = None
+    llm_runtime_bind_token = _companion_turn_llm_runtime_bind_enter(
+        store=prepared.store,
+        trace_id=prepared.trace_id,
+        user_msg_uuid=prepared.user_msg_uuid,
+        inner_tick_turn=inner_tick_turn,
+    )
     try:
-        llm_runtime_bind_token = _companion_turn_llm_runtime_bind_enter(
-            store=prepared.store,
-            trace_id=prepared.trace_id,
-            user_msg_uuid=prepared.user_msg_uuid,
-            inner_tick_turn=inner_tick_turn,
-        )
         loop_input = _build_companion_turn_loop_input(prepared)
         return await _run_companion_turn_agentic_loop(
             prepared=loop_input,
@@ -1148,8 +1145,7 @@ async def _run_companion_turn_agentic_phase(
             t_loop_start=t_loop_start,
         )
     finally:
-        if llm_runtime_bind_token is not None:
-            companion_llm_runtime_event_bind_ctx.reset(llm_runtime_bind_token)
+        companion_llm_runtime_event_bind_ctx.reset(llm_runtime_bind_token)
 
 
 def _log_companion_turn_done_from_outcome(

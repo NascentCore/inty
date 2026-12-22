@@ -35,24 +35,27 @@ class OpenAICompatibleAsyncOptions:
     use_fake_openai: bool = False
 
 
-def create_sync_client(options: OpenAICompatibleSyncOptions) -> Any:
+def _openai_sync_base_client(options: OpenAICompatibleSyncOptions) -> Any:
     if options.use_fake_openai:
-        base_client: Any = FakeOpenAI()
-    else:
-        kwargs: dict[str, Any] = {}
-        if options.base_url:
-            kwargs["base_url"] = options.base_url
-        if options.api_key:
-            kwargs["api_key"] = options.api_key
-        if options.default_headers:
-            kwargs["default_headers"] = options.default_headers
-        if options.timeout is not None:
-            kwargs["timeout"] = options.timeout
-        base_client = OpenAI(**kwargs)
+        return FakeOpenAI()
+    kwargs: dict[str, Any] = {}
+    if options.base_url:
+        kwargs["base_url"] = options.base_url
+    if options.api_key:
+        kwargs["api_key"] = options.api_key
+    if options.default_headers:
+        kwargs["default_headers"] = options.default_headers
+    if options.timeout is not None:
+        kwargs["timeout"] = options.timeout
+    return OpenAI(**kwargs)
 
-    if not options.wrap_langsmith:
-        return base_client
 
+def _langsmith_wrapped_openai_sync_client(
+    *,
+    base_client: Any,
+    chat_name: str | None,
+    completions_name: str | None,
+) -> Any:
     # ``traceable`` binds ``functools.partial(_handle_container_end, ...)`` at wrap time; patch
     # ``run_helpers._handle_container_end`` before ``wrap_openai`` so new partials see Inty's wrapper.
     from app.core.companion_harness.llm.langsmith_completion_enrich import (
@@ -62,6 +65,17 @@ def create_sync_client(options: OpenAICompatibleSyncOptions) -> Any:
     _ensure_langsmith_handle_container_end_patch()
     return wrappers.wrap_openai(
         base_client,
+        chat_name=chat_name,
+        completions_name=completions_name,
+    )
+
+
+def create_sync_client(options: OpenAICompatibleSyncOptions) -> Any:
+    base_client = _openai_sync_base_client(options)
+    if not options.wrap_langsmith:
+        return base_client
+    return _langsmith_wrapped_openai_sync_client(
+        base_client=base_client,
         chat_name=options.chat_name,
         completions_name=options.completions_name,
     )
