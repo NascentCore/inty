@@ -9,16 +9,28 @@ from typing import Any
 
 import pytest
 
-from app.core.companion_harness.llm.chat_completions import (
-    create_chat_completion_sync,
-)
-from app.core.llms.client import (
-    CompanionLLMConfig,
-)
 from app.core.agentic_companion.types import (
     AGENT_INITIATED_USER_MESSAGE_BATCH_PREFIX,
     synthetic_user_message_batch,
 )
+from app.core.companion_harness.companion.models import CompanionTurnTrack
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
+)
+from app.core.companion_harness.companion.schedule_queue import (
+    scheduled_task_synthetic_user_text,
+)
+from app.core.companion_harness.companion.scope import CompanionScope
+from app.core.companion_harness.companion.turn import (
+    _run_companion_turn_core,
+    run_companion_inner_tick_scheduled_turn,
+)
+from app.core.companion_harness.companion.turn_deps import CompanionTurnDeps
+from app.core.companion_harness.llm.chat_completions import (
+    create_chat_completion_sync,
+)
+from app.core.companion_harness.loop.config import UserTurnLlmLoopMode
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
@@ -28,20 +40,10 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_JSONL_REL,
     USER_MD_REL,
 )
-from app.core.companion_harness.companion.models import CompanionTurnTrack
-from app.core.companion_harness.companion.scope import CompanionScope
-from app.core.companion_harness.companion.schedule_queue import (
-    scheduled_task_synthetic_user_text,
+from app.core.llms.client import (
+    CompanionLLMConfig,
 )
-from app.core.companion_harness.companion.turn import (
-    _run_companion_turn_core,
-    run_companion_inner_tick_scheduled_turn,
-)
-from app.core.companion_harness.companion.turn_deps import CompanionTurnDeps
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
-)
+from app.external_services.fakes.openai import fake_step_text
 from app.utils.models_catalog import GenAIModel, resolve_chat_text_model
 from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
     bootstrap_queue_for_companion_scope,
@@ -50,13 +52,11 @@ from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
     queue_serving_turn_deps,
     wire_test_async_llm_client,
 )
-from app.core.companion_harness.loop.config import UserTurnLlmLoopMode
 from tests.app.core.companion_harness.companion.companion_scripted_llm import (
     companion_llm_client_with_scripted_transport,
     scripted_harness_llm_config,
     with_scripted_user_turn_llm_loop_mode,
 )
-from app.external_services.fakes.openai import fake_step_text
 
 
 class _FakeLLMClient:
