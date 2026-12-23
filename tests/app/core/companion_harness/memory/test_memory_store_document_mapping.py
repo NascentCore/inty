@@ -4,15 +4,24 @@ import datetime
 
 import pytest
 
+from app.core.companion_harness.memory import (
+    memory_store_path_constants as path_constants,
+)
 from app.core.companion_harness.memory.memory_store_document_mapping import (
     CompanionMemoryDocumentKind,
+    _REL_TO_KIND,
     parse_memory_store_relative_path,
     relative_path_for_kind,
 )
 from app.core.companion_harness.memory.memory_store_path_constants import (
+    ABOUT_MD_REL,
     AI_PRIVATE_JSONL_REL,
     AI_PRIVATE_MD_REL,
+    AXIOM_MD_REL,
+    BOOTSTRAP_MD_REL,
+    BOOTSTRAP_TELEGRAM_PROFILE_MD_REL,
     CHANNELS_MD_REL,
+    CHAT_HISTORY_MD_REL,
     COMPANION_CONTEXT_COMPACTION_STATE_JSON_REL,
     COMPANION_DREAMING_STATE_JSON_REL,
     COMPANION_LIVING_SPHERE_CURATOR_JSON_REL,
@@ -22,7 +31,9 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     COMPANIONSHIP_MD_REL,
     CONTEXT_JSON_REL,
     GENERATED_IMAGES_INDEX_JSONL_REL,
+    HARNESS_MD_REL,
     IDENTITY_MD_REL,
+    INTY_MD_REL,
     INTY_V2_CONTEXT_COMPACTION_STATE_JSON_REL,
     INTY_V2_DREAMING_STATE_JSON_REL,
     INTY_V2_LIVING_SPHERE_CURATOR_JSON_REL,
@@ -31,6 +42,8 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     LIVING_SPHERE_MD_REL,
     LIVING_SPHERE_UPDATES_JSONL_REL,
     MEMORY_MD_REL,
+    OUTPUT_FORMAT_IM_DM_MD_REL,
+    SAFETY_MD_REL,
     SIGNIFICANCE_PERCEPTION_MD_REL,
     SOUL_MD_REL,
     STYLE_MD_REL,
@@ -46,6 +59,43 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
 from app.core.companion_harness.memory.memory_store_scope import (
     MemoryStoreScopePaths,
 )
+
+
+_PACKAGE_ONLY_PROMPT_SEED_MD_RELS: frozenset[str] = frozenset(
+    {
+        ABOUT_MD_REL,
+        AXIOM_MD_REL,
+        BOOTSTRAP_MD_REL,
+        BOOTSTRAP_TELEGRAM_PROFILE_MD_REL,
+        CHAT_HISTORY_MD_REL,
+        HARNESS_MD_REL,
+        INTY_MD_REL,
+        OUTPUT_FORMAT_IM_DM_MD_REL,
+        SAFETY_MD_REL,
+    }
+)
+
+
+def test_json_and_jsonl_path_constants_are_mapped_in_rel_to_kind() -> None:
+    persistable = frozenset(
+        value
+        for name, value in vars(path_constants).items()
+        if isinstance(value, str)
+        and (name.endswith("_JSONL_REL") or name.endswith("_JSON_REL"))
+    )
+    assert persistable <= frozenset(_REL_TO_KIND.keys())
+
+
+def test_unmapped_md_rel_constants_are_package_prompt_seeds_only() -> None:
+    all_md_rels = frozenset(
+        value
+        for name, value in vars(path_constants).items()
+        if name.endswith("_MD_REL") and isinstance(value, str)
+    )
+    mapped_md_rels = frozenset(
+        rel for rel in _REL_TO_KIND.keys() if rel.endswith(".md")
+    )
+    assert all_md_rels - mapped_md_rels == _PACKAGE_ONLY_PROMPT_SEED_MD_RELS
 
 
 def test_parse_identity_and_daily() -> None:

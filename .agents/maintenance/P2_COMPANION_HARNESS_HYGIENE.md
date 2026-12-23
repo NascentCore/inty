@@ -700,3 +700,15 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-23 scan (cron)
+
+Source: open PR overlap check (#4190 HYGIENE-182..184 canonical seeds, #4213 companion production I001, #4219 companion turn test I001 — no overlap); ruff UP017/UP035/UP041/F401/F841 + vulture `--min-confidence 80` clean; ruff I001 remains (claimed on other open PRs); follow-up — JSON/JSONL path constants ↔ `_REL_TO_KIND` and package-only MD seeds lack explicit regression tests.
+
+Open PRs checked: #4190 (`cursor/agent-maintenance-tasks-cron-dec12`), #4213 (`cursor/agent-maintenance-tasks-dec20-706`), #4219 (`cursor/agent-maintenance-tasks-dec22-712`) — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec23-715`)
+
+- [x] **HYGIENE-2026-715** `memory/test_memory_store_document_mapping.py` — assert all `*_JSONL_REL` / `*_JSON_REL` constants are `_REL_TO_KIND` keys. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
+- [x] **HYGIENE-2026-716** `memory/test_memory_store_document_mapping.py` — assert MD `*_REL` constants absent from `_REL_TO_KIND` are exactly package prompt seeds. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
+- [x] **HYGIENE-2026-717** `companion/test_transcript_inner_tick_streams.py` — assert `transcript_relative_path_for_turn_persistence` paths match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
