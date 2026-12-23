@@ -709,6 +709,6 @@ Open PRs checked: #4190 (`cursor/agent-maintenance-tasks-cron-dec12`), #4213 (`c
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec23-715`)
 
-- [ ] **HYGIENE-2026-715** `memory/test_memory_store_document_mapping.py` — assert all `*_JSONL_REL` / `*_JSON_REL` constants are `_REL_TO_KIND` keys.
-- [ ] **HYGIENE-2026-716** `memory/test_memory_store_document_mapping.py` — assert MD `*_REL` constants absent from `_REL_TO_KIND` are exactly package prompt seeds.
-- [ ] **HYGIENE-2026-717** `companion/test_transcript_inner_tick_streams.py` — assert `transcript_relative_path_for_turn_persistence` paths match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors.
+- [x] **HYGIENE-2026-715** `memory/test_memory_store_document_mapping.py` — assert all `*_JSONL_REL` / `*_JSON_REL` constants are `_REL_TO_KIND` keys. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
+- [x] **HYGIENE-2026-716** `memory/test_memory_store_document_mapping.py` — assert MD `*_REL` constants absent from `_REL_TO_KIND` are exactly package prompt seeds. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
+- [x] **HYGIENE-2026-717** `companion/test_transcript_inner_tick_streams.py` — assert `transcript_relative_path_for_turn_persistence` paths match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript accessors. Fixed in `cursor/agent-maintenance-tasks-dec23-715` / pull/4221.
