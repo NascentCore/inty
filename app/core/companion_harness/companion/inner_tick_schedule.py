@@ -180,6 +180,29 @@ def _inner_tick_transcript_growth_stalled(
     return line_count <= last_monolog_transcript_line_count
 
 
+def _inner_tick_disabled_wait_seconds_or_none(
+    store: MemoryStore,
+    *,
+    overrides: InnerTickScheduleOverrides | None,
+    last_monolog_transcript_line_count: int | None,
+    msgs: list[ChatMessage],
+) -> float | None:
+    """Return disabled wait when scheduling gates block inner tick; else ``None`` to continue."""
+    if not _inner_tick_schedule_globally_enabled(overrides):
+        return _DISABLED_INNER_TICK_WAIT_SEC
+    if not load_context_meta(
+        store=store
+    ).workspace_bootstrap_user_interactive_completed:
+        return _DISABLED_INNER_TICK_WAIT_SEC
+    line_count = len(msgs)
+    if _inner_tick_transcript_growth_stalled(
+        line_count=line_count,
+        last_monolog_transcript_line_count=last_monolog_transcript_line_count,
+    ):
+        return _DISABLED_INNER_TICK_WAIT_SEC
+    return None
+
+
 def next_inner_tick_wait_seconds(
     store: MemoryStore,
     *,
@@ -188,23 +211,18 @@ def next_inner_tick_wait_seconds(
     now_monotonic: float | None = None,
     overrides: InnerTickScheduleOverrides | None = None,
 ) -> float:
-    if not _inner_tick_schedule_globally_enabled(overrides):
-        return _DISABLED_INNER_TICK_WAIT_SEC
-
-    if not load_context_meta(
-        store=store
-    ).workspace_bootstrap_user_interactive_completed:
-        return _DISABLED_INNER_TICK_WAIT_SEC
-
     now = now_monotonic if now_monotonic is not None else time.monotonic()
     msgs = _monolog_transcript_messages(store)
-    line_count = len(msgs)
-    if _inner_tick_transcript_growth_stalled(
-        line_count=line_count,
+    disabled_wait = _inner_tick_disabled_wait_seconds_or_none(
+        store,
+        overrides=overrides,
         last_monolog_transcript_line_count=last_monolog_transcript_line_count,
-    ):
-        return _DISABLED_INNER_TICK_WAIT_SEC
+        msgs=msgs,
+    )
+    if disabled_wait is not None:
+        return disabled_wait
 
+    line_count = len(msgs)
     min_lines = _inner_tick_effective_min_transcript_lines(overrides)
     poll = _inner_tick_effective_poll_seconds(overrides)
     blocked_sleep = _inner_tick_blocked_poll_wait(poll)
