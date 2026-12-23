@@ -18,6 +18,9 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     TRANSCRIPT_INNER_TICK_JSONL_REL,
     TRANSCRIPT_JSONL_REL,
 )
+from app.core.companion_harness.memory.memory_store_scope import (
+    DEFAULT_MEMORY_STORE_SCOPE_PATHS,
+)
 
 
 def test_merge_transcripts_by_ts_orders_then_stable_tiebreak() -> None:
@@ -57,6 +60,20 @@ def test_transcript_relative_path_for_turn_persistence_by_track(
         transcript_relative_path_for_turn_persistence(track=track)
         == expected_rel
     )
+
+
+def test_transcript_relative_path_for_turn_persistence_matches_scope_accessors() -> (
+    None
+):
+    scope_paths = DEFAULT_MEMORY_STORE_SCOPE_PATHS
+    assert scope_paths.transcript == TRANSCRIPT_JSONL_REL
+    assert scope_paths.transcript_inner_tick == TRANSCRIPT_INNER_TICK_JSONL_REL
+    for track in CompanionTurnTrack:
+        rel = transcript_relative_path_for_turn_persistence(track=track)
+        assert rel in (
+            scope_paths.transcript,
+            scope_paths.transcript_inner_tick,
+        )
 
 
 def _store(tmp_path: Path) -> MemoryStore:
