@@ -709,6 +709,6 @@ Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-717 (#4221) 
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec24-718`)
 
-- [ ] **HYGIENE-2026-718** ruff I001: `companion/dual_llm_foreground_chat.py` import sort.
-- [ ] **HYGIENE-2026-719** ruff I001: `companion/dual_llm_message_stacks.py` import sort.
-- [ ] **HYGIENE-2026-720** ruff I001: `companion/inner_tick_kind.py` import sort.
+- [x] **HYGIENE-2026-718** ruff I001: `companion/dual_llm_foreground_chat.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
+- [x] **HYGIENE-2026-719** ruff I001: `companion/dual_llm_message_stacks.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
+- [x] **HYGIENE-2026-720** ruff I001: `companion/inner_tick_kind.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
