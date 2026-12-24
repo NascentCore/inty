@@ -197,6 +197,25 @@ def build_tool_background_transcript_body(
     return nl or digest_block
 
 
+def _tool_bg_filler_piece_from_tool_message(
+    message: dict[str, Any],
+) -> str | None:
+    """One tool-role message body suitable for NL filler, or ``None`` to skip."""
+    role = message.get("role")
+    if role == "assistant" or role != "tool":
+        return None
+    tid = message.get("tool_call_id")
+    if not isinstance(tid, str):
+        return None
+    content = message.get("content")
+    if not isinstance(content, str):
+        return None
+    piece = content.strip()
+    if not piece or piece.startswith("ERROR"):
+        return None
+    return piece
+
+
 def _tool_bg_nl_filler_from_appended_turn(
     appended_messages: list[dict[str, Any]],
 ) -> str:
@@ -206,19 +225,8 @@ def _tool_bg_nl_filler_from_appended_turn(
     max_chars = 8000
     total = 0
     for m in appended_messages:
-        role = m.get("role")
-        if role == "assistant":
-            continue
-        if role != "tool":
-            continue
-        tid = m.get("tool_call_id")
-        if not isinstance(tid, str):
-            continue
-        content = m.get("content")
-        if not isinstance(content, str):
-            continue
-        piece = content.strip()
-        if not piece or piece.startswith("ERROR"):
+        piece = _tool_bg_filler_piece_from_tool_message(m)
+        if piece is None:
             continue
         if len(chunks) >= max_chunks:
             break

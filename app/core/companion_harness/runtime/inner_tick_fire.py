@@ -256,6 +256,22 @@ async def kernel_fire_proactive(
 
 # TODO(#3468): AUTONOMY durable artifacts (LIFE_CURRENTS, TC/LS events, generated_images)
 # must shape the next user-visible turn — fixture trace 019ed438 (see issue attachment).
+async def _kernel_fire_inner_tick_monolog_turn(
+    kernel_input: InnerTickKernelInput,
+) -> CompanionTurnResult:
+    """Run one monolog inner-tick manager turn and log empty replies."""
+    companion_turn = await kernel_input.manager.run_inner_tick_monolog_turn(
+        kernel_input.session,
+        preset_user_msg_uuid=kernel_input.preset_user_msg_uuid,
+        runtime_context=kernel_input.runtime_context,
+        agentic_output_queue=kernel_input.agentic_output_queue,
+    )
+    reply_stripped = str(companion_turn.assistant_text or "").strip()
+    if not reply_stripped:
+        logger.info("inner_tick_monolog kernel monolog_empty")
+    return companion_turn
+
+
 async def _kernel_fire_throttled_companion_turn(
     kind: InnerTickKind,
     kernel_input: InnerTickKernelInput,
@@ -263,18 +279,7 @@ async def _kernel_fire_throttled_companion_turn(
     """Dispatch one monolog or autonomy inner-tick manager turn."""
     match kind:
         case InnerTickKind.MONOLOG:
-            companion_turn = (
-                await kernel_input.manager.run_inner_tick_monolog_turn(
-                    kernel_input.session,
-                    preset_user_msg_uuid=kernel_input.preset_user_msg_uuid,
-                    runtime_context=kernel_input.runtime_context,
-                    agentic_output_queue=kernel_input.agentic_output_queue,
-                )
-            )
-            reply_stripped = str(companion_turn.assistant_text or "").strip()
-            if not reply_stripped:
-                logger.info("inner_tick_monolog kernel monolog_empty")
-            return companion_turn
+            return await _kernel_fire_inner_tick_monolog_turn(kernel_input)
         case InnerTickKind.AUTONOMY:
             return await kernel_input.manager.run_inner_tick_autonomy_turn(
                 kernel_input.session,
