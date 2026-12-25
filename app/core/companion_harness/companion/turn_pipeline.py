@@ -104,6 +104,55 @@ class CompanionTurnLoadedState:
 
 
 @dataclass(frozen=True)
+class _CompanionTurnTranscriptProjection:
+    """Transcript rows and LLM window loaded for one companion turn track."""
+
+    loaded_transcript: list[ChatMessage]
+    transcript_window: list[ChatMessage]
+    window_cap: int
+    rel_main_transcript: str
+    rel_inner_tick_transcript: str
+    compaction_turn_idx: int
+
+
+def _load_companion_turn_transcript_projection(
+    store: MemoryStore,
+    *,
+    track: CompanionTurnTrack,
+    transcript_llm_window_max_messages: int | None,
+) -> _CompanionTurnTranscriptProjection:
+    """Load conversation projection rows, cap, paths, and compaction turn index."""
+    paths = DEFAULT_MEMORY_STORE_SCOPE_PATHS
+    rel_main_tr = paths.transcript
+    rel_inner_tr = paths.transcript_inner_tick
+    loaded = companion_turn_transcript_loaded_messages(
+        store,
+        rel_main_transcript=rel_main_tr,
+        rel_inner_tick_transcript=rel_inner_tr,
+        track=track,
+    )
+    if inner_tick_kind_for_track(track) is None:
+        loaded = apply_dreaming_checkpoint_to_prompt_rows(
+            loaded, load_dreaming_state(store)
+        )
+    window_cap = (
+        transcript_llm_window_max_messages
+        if transcript_llm_window_max_messages is not None
+        else TRANSCRIPT_WINDOW_MAX_MESSAGES
+    )
+    transcript = transcript_for_llm_turn(loaded, max_messages=window_cap)
+    prior_user_turns = sum(1 for m in loaded if m.role == "user")
+    return _CompanionTurnTranscriptProjection(
+        loaded_transcript=loaded,
+        transcript_window=transcript,
+        window_cap=window_cap,
+        rel_main_transcript=rel_main_tr,
+        rel_inner_tick_transcript=rel_inner_tr,
+        compaction_turn_idx=prior_user_turns + 1,
+    )
+
+
+@dataclass(frozen=True)
 class CompanionTurnPromptPlan:
     """Prompt and tools selected for one companion turn."""
 
@@ -213,37 +262,22 @@ def load_companion_turn_state(
     transcript_llm_window_max_messages: int | None,
 ) -> CompanionTurnLoadedState:
     """Load context, prompt bundle, and transcript head for one turn."""
-    paths = DEFAULT_MEMORY_STORE_SCOPE_PATHS
     context = load_context_meta(store=store)
     bundle = load_prompt_bundle(store, meta=context)
-    rel_main_tr = paths.transcript
-    rel_inner_tr = paths.transcript_inner_tick
-    loaded = companion_turn_transcript_loaded_messages(
+    projection = _load_companion_turn_transcript_projection(
         store,
-        rel_main_transcript=rel_main_tr,
-        rel_inner_tick_transcript=rel_inner_tr,
         track=track,
+        transcript_llm_window_max_messages=transcript_llm_window_max_messages,
     )
-    if inner_tick_kind_for_track(track) is None:
-        loaded = apply_dreaming_checkpoint_to_prompt_rows(
-            loaded, load_dreaming_state(store)
-        )
-    window_cap = (
-        transcript_llm_window_max_messages
-        if transcript_llm_window_max_messages is not None
-        else TRANSCRIPT_WINDOW_MAX_MESSAGES
-    )
-    transcript = transcript_for_llm_turn(loaded, max_messages=window_cap)
-    prior_user_turns = sum(1 for m in loaded if m.role == "user")
     return CompanionTurnLoadedState(
         context=context,
         bundle=bundle,
-        loaded_transcript=loaded,
-        transcript_window=transcript,
-        window_cap=window_cap,
-        rel_main_transcript=rel_main_tr,
-        rel_inner_tick_transcript=rel_inner_tr,
-        compaction_turn_idx=prior_user_turns + 1,
+        loaded_transcript=projection.loaded_transcript,
+        transcript_window=projection.transcript_window,
+        window_cap=projection.window_cap,
+        rel_main_transcript=projection.rel_main_transcript,
+        rel_inner_tick_transcript=projection.rel_inner_tick_transcript,
+        compaction_turn_idx=projection.compaction_turn_idx,
     )
 
 

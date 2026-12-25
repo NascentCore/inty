@@ -1179,6 +1179,37 @@ def _chat_only_prompt_plan_loop_result(
     )
 
 
+def _chat_only_prompt_plan_langsmith_ids_from_completion(
+    resp: Any,
+) -> tuple[str, str]:
+    return (
+        langsmith_trace_id_from_completion(resp) or "",
+        langsmith_llm_run_id_from_completion(resp) or "",
+    )
+
+
+def _log_chat_only_prompt_plan_llm_done(
+    *,
+    chat_model: str,
+    t_api: float,
+    request_messages: list[dict[str, Any]],
+    trace_id: str,
+    track: CompanionTurnTrack,
+) -> None:
+    approx_ctx_chars = sum(
+        len(str(m.get("content") or "")) for m in request_messages
+    )
+    logger.info(
+        "chat_only_prompt_plan llm_done model={} chat_completions_ms={:.0f} "
+        "approx_ctx_chars={} trace_id={} track={}",
+        chat_model,
+        (time.perf_counter() - t_api) * 1000.0,
+        approx_ctx_chars,
+        trace_id,
+        track.value,
+    )
+
+
 async def _finalize_chat_only_prompt_plan_after_llm(
     *,
     context: AgenticLoopContext,
@@ -1190,24 +1221,20 @@ async def _finalize_chat_only_prompt_plan_after_llm(
     t_api: float,
     appender: _UserVisibleOutputAppender,
 ) -> InTurnSyncToolLoopResult:
-    langsmith_trace_acc = langsmith_trace_id_from_completion(resp) or ""
-    langsmith_llm_run_acc = langsmith_llm_run_id_from_completion(resp) or ""
+    langsmith_trace_acc, langsmith_llm_run_acc = (
+        _chat_only_prompt_plan_langsmith_ids_from_completion(resp)
+    )
     parsed = _parse_chat_only_assistant_message(
         track,
         resp.choices[0].message,
         context.trace_id,
     )
-    approx_ctx_chars = sum(
-        len(str(m.get("content") or "")) for m in request_messages
-    )
-    logger.info(
-        "chat_only_prompt_plan llm_done model={} chat_completions_ms={:.0f} "
-        "approx_ctx_chars={} trace_id={} track={}",
-        chat_model,
-        (time.perf_counter() - t_api) * 1000.0,
-        approx_ctx_chars,
-        context.trace_id,
-        track.value,
+    _log_chat_only_prompt_plan_llm_done(
+        chat_model=chat_model,
+        t_api=t_api,
+        request_messages=request_messages,
+        trace_id=context.trace_id,
+        track=track,
     )
     await _append_chat_only_visible_assistant_line(
         track=track,
