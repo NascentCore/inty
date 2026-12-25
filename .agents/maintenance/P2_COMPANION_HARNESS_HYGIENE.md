@@ -700,3 +700,28 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-24 scan (cron)
+
+Source: `ruff check app/core/companion_harness/ --select I001`; open PR overlap check (#4213 HYGIENE-706..708, #4204 HYGIENE-686..688, #4202 HYGIENE-697..699, #4181 HYGIENE-674..676, #4207 HYGIENE-700..702, #4221 HYGIENE-715..717 — no overlap); companion dual-LLM production modules still have fixable I001.
+
+Open PRs checked: open `agent-maintenance` PRs through HYGIENE-2026-717 (#4221) — no overlap on tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec24-718`)
+
+- [x] **HYGIENE-2026-718** ruff I001: `companion/dual_llm_foreground_chat.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
+- [x] **HYGIENE-2026-719** ruff I001: `companion/dual_llm_message_stacks.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
+- [x] **HYGIENE-2026-720** ruff I001: `companion/inner_tick_kind.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec24-718` / pull/4223.
+
+## 2026-12-25 scan (cron)
+
+Source: `ruff check app/core/companion_harness/ tests/app/core/companion_harness/ --select I001`; open `agent-maintenance` PR overlap through #4223 (HYGIENE-718..720) and #4221 (715..717) — no overlap on unclaimed I001 files below.
+
+Open PRs checked: #4223 (`cursor/agent-maintenance-tasks-dec24-718`), #4221 (`cursor/agent-maintenance-tasks-dec23-715`) — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec25-721`)
+
+- [ ] **HYGIENE-2026-721** ruff I001: `tools/companion_user_feedback.py` import sort (inline import block).
+- [ ] **HYGIENE-2026-722** ruff I001: `companion/test_turn_tracks.py` import sort (module + inline).
+- [ ] **HYGIENE-2026-723** ruff I001: `memory/test_dreaming_consolidation.py`, `memory/test_memory_store.py`, `memory/test_transcript_compaction.py` import sort.
+- [ ] **HYGIENE-2026-724** ruff I001: loop/experience/prompting/tools test import sort (`context_builder_test_support.py`, `test_greeting_loop_context.py`, `test_experience_directives.py`, `test_contextual.py`, `test_companion_tool_definitions.py`, `test_companion_user_feedback_tool.py`, `test_read_web_page_tool.py`, `test_tool_background_langsmith_channel.py`).
