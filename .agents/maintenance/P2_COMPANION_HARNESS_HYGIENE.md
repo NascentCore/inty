@@ -721,7 +721,7 @@ Open PRs checked: #4223 (`cursor/agent-maintenance-tasks-dec24-718`), #4221 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec25-721`)
 
-- [ ] **HYGIENE-2026-721** ruff I001: `tools/companion_user_feedback.py` import sort (inline import block).
-- [ ] **HYGIENE-2026-722** ruff I001: `companion/test_turn_tracks.py` import sort (module + inline).
-- [ ] **HYGIENE-2026-723** ruff I001: `memory/test_dreaming_consolidation.py`, `memory/test_memory_store.py`, `memory/test_transcript_compaction.py` import sort.
-- [ ] **HYGIENE-2026-724** ruff I001: loop/experience/prompting/tools test import sort (`context_builder_test_support.py`, `test_greeting_loop_context.py`, `test_experience_directives.py`, `test_contextual.py`, `test_companion_tool_definitions.py`, `test_companion_user_feedback_tool.py`, `test_read_web_page_tool.py`, `test_tool_background_langsmith_channel.py`).
+- [x] **HYGIENE-2026-721** ruff I001: `tools/companion_user_feedback.py` import sort (inline import block). Fixed in `cursor/agent-maintenance-tasks-dec25-721` / pull/4226.
+- [x] **HYGIENE-2026-722** ruff I001: `companion/test_turn_tracks.py` import sort (module + inline). Fixed in `cursor/agent-maintenance-tasks-dec25-721` / pull/4226.
+- [x] **HYGIENE-2026-723** ruff I001: `memory/test_dreaming_consolidation.py`, `memory/test_memory_store.py`, `memory/test_transcript_compaction.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec25-721` / pull/4226.
+- [x] **HYGIENE-2026-724** ruff I001: loop/experience/prompting/tools test import sort (`context_builder_test_support.py`, `test_greeting_loop_context.py`, `test_experience_directives.py`, `test_contextual.py`, `test_companion_tool_definitions.py`, `test_companion_user_feedback_tool.py`, `test_read_web_page_tool.py`, `test_tool_background_langsmith_channel.py`). Fixed in `cursor/agent-maintenance-tasks-dec25-721` / pull/4226.

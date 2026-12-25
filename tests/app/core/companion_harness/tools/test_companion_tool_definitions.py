@@ -3,12 +3,6 @@ from __future__ import annotations
 from app.core.companion_harness.memory import (
     memory_store_path_constants as path_constants,
 )
-from app.core.companion_harness.tools.companion_tool_definitions import (
-    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST,
-    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST_AUTONOMY,
-    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST_BOOTSTRAP,
-    _SELECTABLE_EXPERIENCE_SESSION_INTENTS,
-)
 from app.core.companion_harness.memory.memory_store_path_constants import (
     COMPANIONSHIP_MD_REL,
     IDENTITY_MD_REL,
@@ -17,6 +11,12 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     SOUL_MD_REL,
     STYLE_MD_REL,
     USER_MD_REL,
+)
+from app.core.companion_harness.tools.companion_tool_definitions import (
+    _SELECTABLE_EXPERIENCE_SESSION_INTENTS,
+    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST,
+    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST_AUTONOMY,
+    MEMORY_STORE_WRITE_DOCUMENT_ALLOWLIST_BOOTSTRAP,
 )
 
 _CANONICAL_MD_REL_PATHS = frozenset(

@@ -7,34 +7,31 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-
-from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.agentic_companion.output_queue import (
     OutputQueue,
 )
 from app.core.agentic_companion.types import UserMessageBatch
+from app.core.companion_harness.agent_channel.scope import AgentScope
 from app.core.companion_harness.companion.langsmith_turn_slice import (
     CompanionTurnLangsmithSlice,
 )
+from app.core.companion_harness.companion.models import CompanionTurnTrack
 from app.core.companion_harness.companion.runtime_channel import (
     ChannelKind,
     TurnRuntimeContext,
 )
-from app.core.companion_harness.companion.turn_tail_user import (
-    TurnTailUserMessage,
-)
-from app.core.companion_harness.memory.memory_store_path_constants import (
-    TRANSCRIPT_JSONL_REL,
-)
-
-
-from app.core.companion_harness.companion.models import CompanionTurnTrack
 from app.core.companion_harness.companion.turn_pipeline import (
     resolve_turn_runtime_flags,
+)
+from app.core.companion_harness.companion.turn_tail_user import (
+    TurnTailUserMessage,
 )
 from app.core.companion_harness.loop.track_policy import (
     LoopExecutionPolicy,
     build_loop_execution_policy,
+)
+from app.core.companion_harness.memory.memory_store_path_constants import (
+    TRANSCRIPT_JSONL_REL,
 )
 
 
