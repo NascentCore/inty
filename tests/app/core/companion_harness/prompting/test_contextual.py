@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from app.core.companion_harness.companion.models import CompanionTurnTrack
+from app.core.companion_harness.companion.models import (
+    CompanionTurnTrack,
+    ContextMeta,
+)
 from app.core.companion_harness.companion.proactive_chat import (
     BOOTSTRAP_PROACTIVE_CONTEXTUAL_OVERLAY,
 )
@@ -12,25 +15,26 @@ from app.core.companion_harness.companion.runtime_channel import (
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.experience_profile.experience_directives import (
-    ExperienceDirectiveTone,
     ExperienceDirectives,
+    ExperienceDirectiveTone,
     ExperienceSessionIntent,
 )
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     ABOUT_MD_REL,
 )
+from app.core.companion_harness.memory.memory_store_scope import (
+    load_template_seed_text,
+)
 from app.core.companion_harness.prompting.bundle import PromptBundle
 from app.core.companion_harness.prompting.compose_context import (
     build_turn_compose_context,
 )
-from app.core.companion_harness.prompting.contextual import assemble_contextual_slices
+from app.core.companion_harness.prompting.contextual import (
+    assemble_contextual_slices,
+)
 from app.core.companion_harness.prompting.leg_kind import PromptLegKind
 from app.core.companion_harness.prompting.phase import Phase
-from app.core.companion_harness.companion.models import ContextMeta
-from app.core.companion_harness.memory.memory_store_scope import (
-    load_template_seed_text,
-)
 
 
 def _store(tmp_path) -> MemoryStore:

@@ -14,8 +14,8 @@ from app.core.companion_harness.companion.models import (
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.experience_profile.experience_directives import (
-    ExperienceDirectiveTone,
     ExperienceDirectives,
+    ExperienceDirectiveTone,
     ExperienceSessionIntent,
 )
 from app.core.companion_harness.memory.memory_store import MemoryStore

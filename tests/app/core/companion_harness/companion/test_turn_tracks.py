@@ -8,18 +8,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-
 from app.core.companion_harness.companion.models import (
-    CompanionTurnTrack,
     CompanionTurnResult,
+    CompanionTurnTrack,
 )
-from app.core.companion_harness.memory.memory_store import MemoryStore
-from app.core.companion_harness.memory.memory_store_path_constants import (
-    CONTEXT_JSON_REL,
-    IDENTITY_MD_REL,
-    MEMORY_MD_REL,
-    SOUL_MD_REL,
-    USER_MD_REL,
+from app.core.companion_harness.companion.runtime_channel import (
+    ChannelKind,
+    TurnRuntimeContext,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.companion.turn import (
@@ -30,11 +25,15 @@ from app.core.companion_harness.companion.turn import (
     run_companion_user_chat_turn,
     run_inner_tick_autonomy,
 )
-from app.core.companion_harness.companion.runtime_channel import (
-    ChannelKind,
-    TurnRuntimeContext,
-)
 from app.core.companion_harness.companion.turn_deps import CompanionTurnDeps
+from app.core.companion_harness.memory.memory_store import MemoryStore
+from app.core.companion_harness.memory.memory_store_path_constants import (
+    CONTEXT_JSON_REL,
+    IDENTITY_MD_REL,
+    MEMORY_MD_REL,
+    SOUL_MD_REL,
+    USER_MD_REL,
+)
 from app.schemas.implicit_signals import ImplicitSignalBundle
 
 
@@ -164,6 +163,7 @@ async def test_user_chat_turn_plumbs_agentic_output_queue_for_bootstrap(
     )
     for rel in (IDENTITY_MD_REL, SOUL_MD_REL, USER_MD_REL, MEMORY_MD_REL):
         st.write_document(rel, f"{rel}\n")
+    from app.external_services.fakes.openai import fake_step_text
     from tests.app.core.companion_harness.companion.bootstrap_test_helpers import (
         bootstrap_queue_turn_deps,
     )
@@ -171,7 +171,6 @@ async def test_user_chat_turn_plumbs_agentic_output_queue_for_bootstrap(
         companion_llm_client_with_scripted_transport,
         scripted_harness_llm_config,
     )
-    from app.external_services.fakes.openai import fake_step_text
 
     client, _ = companion_llm_client_with_scripted_transport(
         scripted_harness_llm_config(),

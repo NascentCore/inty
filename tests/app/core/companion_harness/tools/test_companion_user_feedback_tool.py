@@ -41,13 +41,11 @@ from app.core.companion_harness.tools.companion_user_feedback import (
 )
 from app.core.companion_harness.tools.companion_user_feedback_github_issue import (
     GITHUB_ISSUE_TITLE_PREFIX,
-    build_github_issue_labels,
     build_github_issue_body,
+    build_github_issue_labels,
     build_github_issue_title,
     github_issue_severity_label_for_category,
 )
-
-
 from app.utils.github.issues import GithubIssueCreateResult
 
 
@@ -245,10 +243,10 @@ async def test_append_user_feedback_issue_disclosure_to_output_queue_visible(
 ) -> None:
     from unittest.mock import AsyncMock, patch
 
-    from app.core.companion_harness.tools import companion_user_feedback as mod
     from app.core.agentic_companion.types import (
         OutputMessageKind,
     )
+    from app.core.companion_harness.tools import companion_user_feedback as mod
 
     class _FakeRecord:
         def __init__(self, message_id: str, text: str, sequence: int) -> None:

@@ -405,7 +405,6 @@ async def append_user_feedback_issue_disclosure_to_output_queue(
         != UserFeedbackDisclosureMode.VISIBLE
     ):
         return False
-    from app.core.companion_harness.agent_channel.scope import AgentScope
     from app.core.agentic_companion.output_queue import (
         OutputQueueAppendInput,
         get_output_queue_for_scope,
@@ -413,6 +412,7 @@ async def append_user_feedback_issue_disclosure_to_output_queue(
     from app.core.agentic_companion.types import (
         OutputMessageKind,
     )
+    from app.core.companion_harness.agent_channel.scope import AgentScope
 
     display_text = build_user_feedback_disclosure_display_text(
         issue_url=issue_url,

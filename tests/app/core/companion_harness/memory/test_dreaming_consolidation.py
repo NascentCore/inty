@@ -11,9 +11,9 @@ import pytest
 from app.core.companion_harness.companion.models import ChatMessage
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.memory.dreaming_consolidation import (
-    DreamingDocumentKind,
     _DREAMING_DOCUMENT_UPDATE_TOOL_NAME,
     _SOUL_FROZEN_APPEARANCE_MARKER,
+    DreamingDocumentKind,
     consolidate_memory_during_dreaming,
 )
 from app.core.companion_harness.memory.memory_store import MemoryStore

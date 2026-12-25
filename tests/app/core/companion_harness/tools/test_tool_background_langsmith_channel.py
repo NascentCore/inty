@@ -24,7 +24,6 @@ from app.core.companion_harness.llm.langsmith_invocation_extra import (
     SOURCE_TOOL_BACKGROUND_CONTINUE,
     SOURCE_TOOL_BACKGROUND_INITIAL,
 )
-from app.utils.models_catalog import resolve_chat_text_model
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
@@ -38,6 +37,7 @@ from app.core.companion_harness.tools.tool_background import (
     _initial_tool_bg_completion_with_fallbacks,
     run_tool_background_loop,
 )
+from app.utils.models_catalog import resolve_chat_text_model
 
 
 def _tool_call_response() -> MagicMock:

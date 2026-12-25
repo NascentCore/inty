@@ -4,6 +4,7 @@ import threading
 
 import pytest
 
+from app.core.companion_harness.companion.scope import CompanionScope
 from app.core.companion_harness.memory.memory_store import (
     MemoryCache,
     MemoryRecord,
@@ -14,7 +15,6 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
     SOUL_MD_REL,
     TRANSCRIPT_JSONL_REL,
 )
-from app.core.companion_harness.companion.scope import CompanionScope
 
 
 def _scope(tmp_name: str) -> CompanionScope:
