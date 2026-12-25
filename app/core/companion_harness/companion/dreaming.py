@@ -242,6 +242,37 @@ def dreaming_candidate_slice(
     )
 
 
+def _dreaming_due_pre_candidate_blocked(
+    store: MemoryStore,
+    *,
+    now_utc: datetime,
+) -> bool:
+    """True when bootstrap or same-UTC-day checkpoint forbids another dream."""
+    if not load_context_meta(
+        store=store
+    ).workspace_bootstrap_user_interactive_completed:
+        return True
+    state = load_dreaming_state(store)
+    if (
+        state is not None
+        and state.last_processed_calendar_date.date() == now_utc.date()
+    ):
+        # Intentional: one successful dream per scope per UTC calendar day.
+        # TODO(user-feature): Use user/client's timezone for the day boundary. — #3325
+        return True
+    return False
+
+
+def _dreaming_candidate_idle_satisfied(
+    candidate: DreamingCandidate,
+    *,
+    now_utc: datetime,
+    dreaming_idle_seconds: int,
+) -> bool:
+    idle = now_utc - candidate.latest_user_ts
+    return idle.total_seconds() >= dreaming_idle_seconds
+
+
 def dreaming_due(
     store: MemoryStore,
     *,
@@ -262,23 +293,16 @@ def dreaming_due(
     """
     assert dreaming_idle_seconds > 0
     now_utc = _aware_utc(now)
-    if not load_context_meta(
-        store=store
-    ).workspace_bootstrap_user_interactive_completed:
-        return None
-    state = load_dreaming_state(store)
-    if (
-        state is not None
-        and state.last_processed_calendar_date.date() == now_utc.date()
-    ):
-        # Intentional: one successful dream per scope per UTC calendar day.
-        # TODO(user-feature): Use user/client's timezone for the day boundary. — #3325
+    if _dreaming_due_pre_candidate_blocked(store, now_utc=now_utc):
         return None
     candidate = dreaming_candidate_slice(store, now=now)
     if candidate is None:
         return None
-    idle = now_utc - candidate.latest_user_ts
-    if idle.total_seconds() < dreaming_idle_seconds:
+    if not _dreaming_candidate_idle_satisfied(
+        candidate,
+        now_utc=now_utc,
+        dreaming_idle_seconds=dreaming_idle_seconds,
+    ):
         return None
     return candidate
 

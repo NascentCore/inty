@@ -208,6 +208,21 @@ class _LangsmithParentTurnContext:
     lane_inputs: dict[str, Any]
 
 
+def _langsmith_parent_turn_flags_from_companion_track(
+    companion_turn_track: CompanionTurnTrack,
+) -> tuple[bool, InnerTickActivity | None, bool]:
+    """Resolve inner-tick and implicit-sign-on flags when the turn track is known."""
+    kind = inner_tick_kind_for_track(companion_turn_track)
+    inner_tick_turn = kind is not None
+    inner_tick_activity = (
+        inner_tick_spec(kind).activity if kind is not None else None
+    )
+    implicit_user_signed_on = (
+        companion_turn_track == CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING
+    )
+    return inner_tick_turn, inner_tick_activity, implicit_user_signed_on
+
+
 def _resolve_langsmith_parent_turn_context(
     *,
     user_id: str,
@@ -221,13 +236,12 @@ def _resolve_langsmith_parent_turn_context(
     uid = (user_id or "").strip()
     cid = (companion_id or "").strip()
     if companion_turn_track is not None:
-        kind = inner_tick_kind_for_track(companion_turn_track)
-        inner_tick_turn = kind is not None
-        inner_tick_activity = (
-            inner_tick_spec(kind).activity if kind is not None else None
-        )
-        implicit_user_signed_on = (
-            companion_turn_track == CompanionTurnTrack.IMPLICIT_SIGN_ON_GREETING
+        (
+            inner_tick_turn,
+            inner_tick_activity,
+            implicit_user_signed_on,
+        ) = _langsmith_parent_turn_flags_from_companion_track(
+            companion_turn_track
         )
     run_name, run_tags, turn_lane, lane_inputs = (
         _companion_turn_langsmith_root_descriptor(
