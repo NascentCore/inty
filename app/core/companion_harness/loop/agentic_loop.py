@@ -1470,6 +1470,64 @@ async def _run_single_llm_turn_sync_loop(
     )
 
 
+def _user_visible_output_appender_for_turn(
+    *,
+    store: MemoryStore,
+    context: AgenticLoopContext,
+) -> _UserVisibleOutputAppender:
+    """Outbound queue appender with image-asset baseline for one agentic turn."""
+    return _UserVisibleOutputAppender(
+        output_queue=context.output_queue,
+        batch=context.user_message_batch,
+        store=store,
+        image_asset_baseline=len(list_image_asset_records(store)),
+    )
+
+
+def _agentic_loop_output_from_foreground(
+    *,
+    assistant_text: str,
+    significance_meta: dict[str, Any] | None,
+    turn_recall: str | None,
+    langsmith_trace_id: str,
+    langsmith_run_id: str,
+    skip_final_transcript_assistant_row: bool,
+    tool_background_started: bool,
+    last_interim_assistant_msg_uuid: str | None,
+    appender: _UserVisibleOutputAppender,
+) -> AgenticLoopOutput:
+    """Assemble loop output after foreground (and optional tool-bg) work."""
+    return AgenticLoopOutput(
+        assistant_text=assistant_text,
+        significance_meta=significance_meta,
+        turn_recall=turn_recall,
+        langsmith_trace_id=langsmith_trace_id,
+        langsmith_run_id=langsmith_run_id,
+        skip_final_transcript_assistant_row=skip_final_transcript_assistant_row,
+        tool_background_started=tool_background_started,
+        last_interim_assistant_msg_uuid=last_interim_assistant_msg_uuid,
+        output_message_ids=tuple(appender.persisted_ids),
+    )
+
+
+def _agentic_loop_output_from_in_turn_sync(
+    sync_result: InTurnSyncToolLoopResult,
+    appender: _UserVisibleOutputAppender,
+) -> AgenticLoopOutput:
+    """Map in-turn sync tool-loop result to queue-served turn output."""
+    return _agentic_loop_output_from_foreground(
+        assistant_text=sync_result.assistant_text,
+        significance_meta=sync_result.significance_meta,
+        turn_recall=sync_result.turn_recall,
+        langsmith_trace_id=sync_result.langsmith_trace_id,
+        langsmith_run_id=sync_result.langsmith_run_id,
+        skip_final_transcript_assistant_row=sync_result.skip_final_transcript_assistant_row,
+        tool_background_started=False,
+        last_interim_assistant_msg_uuid=sync_result.last_interim_assistant_msg_uuid,
+        appender=appender,
+    )
+
+
 class AgenticLoop:
     """Executes one queue-served user turn for bootstrap or settled chat.
 
@@ -1507,11 +1565,9 @@ class AgenticLoop:
     ) -> AgenticLoopOutput:
         """Execute one single-LLM turn; each non-empty assistant ``content`` → ``OutputQueue``."""
         _append_user_transcript_row(store=self.store, context=context)
-        appender = _UserVisibleOutputAppender(
-            output_queue=context.output_queue,
-            batch=context.user_message_batch,
+        appender = _user_visible_output_appender_for_turn(
             store=self.store,
-            image_asset_baseline=len(list_image_asset_records(self.store)),
+            context=context,
         )
 
         if context.prompt_plan is None:
@@ -1525,19 +1581,7 @@ class AgenticLoop:
             llm_client=self.llm_client,
             appender=appender,
         )
-        return AgenticLoopOutput(
-            assistant_text=sync_result.assistant_text,
-            significance_meta=sync_result.significance_meta,
-            turn_recall=sync_result.turn_recall,
-            langsmith_trace_id=sync_result.langsmith_trace_id,
-            langsmith_run_id=sync_result.langsmith_run_id,
-            skip_final_transcript_assistant_row=(
-                sync_result.skip_final_transcript_assistant_row
-            ),
-            tool_background_started=False,
-            last_interim_assistant_msg_uuid=sync_result.last_interim_assistant_msg_uuid,
-            output_message_ids=tuple(appender.persisted_ids),
-        )
+        return _agentic_loop_output_from_in_turn_sync(sync_result, appender)
 
     async def run_dual_llm_turn(
         self, *, context: AgenticLoopContext
@@ -1548,11 +1592,9 @@ class AgenticLoop:
             and context.dual_llm_tool_msgs is not None
         )
         _append_user_transcript_row(store=self.store, context=context)
-        appender = _UserVisibleOutputAppender(
-            output_queue=context.output_queue,
-            batch=context.user_message_batch,
+        appender = _user_visible_output_appender_for_turn(
             store=self.store,
-            image_asset_baseline=len(list_image_asset_records(self.store)),
+            context=context,
         )
         fg_result = await _run_dual_llm_foreground_phase(
             context=context,
@@ -1566,7 +1608,7 @@ class AgenticLoop:
             appender=appender,
             fg_result=fg_result,
         )
-        return AgenticLoopOutput(
+        return _agentic_loop_output_from_foreground(
             assistant_text=fg_result.assistant_text,
             significance_meta=fg_result.significance_meta,
             turn_recall=fg_result.turn_recall,
@@ -1575,5 +1617,5 @@ class AgenticLoop:
             skip_final_transcript_assistant_row=False,
             tool_background_started=tool_background_started,
             last_interim_assistant_msg_uuid=None,
-            output_message_ids=tuple(appender.persisted_ids),
+            appender=appender,
         )

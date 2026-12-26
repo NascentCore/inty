@@ -830,6 +830,22 @@ async def _await_tool_bg_continue_completion_round(
         raise BackgroundToolLoopAborted from exc
 
 
+def _tool_bg_bump_continue_round_progress(
+    *,
+    user_msg_uuid: str,
+    progress: ToolBgLoopProgress,
+) -> None:
+    """Abort, max-round, and round-counter gates before one continue LLM call."""
+    if is_tool_background_aborted(user_msg_uuid):
+        raise BackgroundToolLoopAborted
+    if progress.rounds_used >= _BG_TOOL_MAX_ROUNDS:
+        raise ValueError(
+            f"background tool loop exceeded max rounds: {_BG_TOOL_MAX_ROUNDS}"
+        )
+    progress.rounds_used += 1
+    progress.active_round = progress.rounds_used
+
+
 async def _tool_bg_continue_chat_round(
     *,
     messages_with_tool_results: list[dict[str, Any]],
@@ -845,14 +861,10 @@ async def _tool_bg_continue_chat_round(
     trace_hooks: ToolBackgroundTraceHooks | None,
     progress: ToolBgLoopProgress,
 ) -> tuple[Any, str | None]:
-    if is_tool_background_aborted(user_msg_uuid):
-        raise BackgroundToolLoopAborted
-    if progress.rounds_used >= _BG_TOOL_MAX_ROUNDS:
-        raise ValueError(
-            f"background tool loop exceeded max rounds: {_BG_TOOL_MAX_ROUNDS}"
-        )
-    progress.rounds_used += 1
-    progress.active_round = progress.rounds_used
+    _tool_bg_bump_continue_round_progress(
+        user_msg_uuid=user_msg_uuid,
+        progress=progress,
+    )
     request_snapshot_inner = deepcopy(messages_with_tool_results)
     inner_payload = _openai_messages_payload(messages_with_tool_results)
     next_resp = await _await_tool_bg_continue_completion_round(

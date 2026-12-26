@@ -273,14 +273,14 @@ def _append_runtime_channel_system_extras(
     return out
 
 
-def _extend_settled_inner_tick_chat_core_slices(
-    out: list[dict[str, Any]],
+def _settled_inner_tick_chat_core_slice_dicts(
     *,
     bundle: PromptBundle,
     context: ContextMeta,
-) -> None:
-    """Append settled-phase capability, persona, and proactive inner-tick output slices."""
-    out.extend(
+) -> list[dict[str, Any]]:
+    """Capability, persona, and proactive output slices for settled inner-tick chat."""
+    slices: list[dict[str, Any]] = []
+    slices.extend(
         _capability_system_messages(
             bundle=bundle,
             tools_on=False,
@@ -290,7 +290,7 @@ def _extend_settled_inner_tick_chat_core_slices(
             interactive_bootstrap_active=False,
         )
     )
-    out.extend(
+    slices.extend(
         _persona_system_messages(
             bundle=bundle,
             context=context,
@@ -300,7 +300,7 @@ def _extend_settled_inner_tick_chat_core_slices(
             interactive_bootstrap_active=False,
         )
     )
-    out.extend(
+    slices.extend(
         _output_system_messages(
             inner_tick_turn=True,
             tick_proactive=True,
@@ -310,6 +310,22 @@ def _extend_settled_inner_tick_chat_core_slices(
             interactive_bootstrap_active=False,
             include_significance_perception_slice=False,
             chat_branch_no_tool_api=False,
+        )
+    )
+    return slices
+
+
+def _extend_settled_inner_tick_chat_core_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> None:
+    """Append settled-phase capability, persona, and proactive inner-tick output slices."""
+    out.extend(
+        _settled_inner_tick_chat_core_slice_dicts(
+            bundle=bundle,
+            context=context,
         )
     )
 
