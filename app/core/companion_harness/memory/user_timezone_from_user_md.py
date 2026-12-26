@@ -60,6 +60,28 @@ def _identity_section_lines(user_md: str) -> list[str]:
     return out
 
 
+def _labeled_iana_timezone_in_lines(lines: list[str]) -> str | None:
+    for line in lines:
+        if not _line_mentions_timezone_label(line):
+            continue
+        tz = _first_iana_in_line(line)
+        if tz is not None:
+            return tz
+    return None
+
+
+def _unlabeled_iana_timezone_in_lines(lines: list[str]) -> str | None:
+    for line in lines:
+        tz = _first_iana_in_line(line)
+        if tz is not None:
+            logger.debug(
+                "user_timezone_inference iana_in_identity_without_label tz={}",
+                tz,
+            )
+            return tz
+    return None
+
+
 def infer_iana_timezone_from_user_md(user_md: str) -> str | None:
     """Return IANA timezone recorded in USER.md «身份信息», if any.
 
@@ -74,18 +96,7 @@ def infer_iana_timezone_from_user_md(user_md: str) -> str | None:
     if not user_md.strip():
         return None
     identity_lines = _identity_section_lines(user_md)
-    for line in identity_lines:
-        if not _line_mentions_timezone_label(line):
-            continue
-        tz = _first_iana_in_line(line)
-        if tz is not None:
-            return tz
-    for line in identity_lines:
-        tz = _first_iana_in_line(line)
-        if tz is not None:
-            logger.debug(
-                "user_timezone_inference iana_in_identity_without_label tz={}",
-                tz,
-            )
-            return tz
-    return None
+    labeled = _labeled_iana_timezone_in_lines(identity_lines)
+    if labeled is not None:
+        return labeled
+    return _unlabeled_iana_timezone_in_lines(identity_lines)
