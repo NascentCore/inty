@@ -709,6 +709,6 @@ Open PRs checked: #4226 (`cursor/agent-maintenance-tasks-dec25-721`), #4223 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec26-725`)
 
-- [ ] **HYGIENE-2026-725** ruff I001: `companion/langsmith_turn_slice.py` import sort.
-- [ ] **HYGIENE-2026-726** ruff I001: `companion/lifecycle_invariants.py` import sort.
-- [ ] **HYGIENE-2026-727** ruff I001: `companion/llm_runtime_events.py` import sort.
+- [x] **HYGIENE-2026-725** ruff I001: `companion/langsmith_turn_slice.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec26-725` / pull/4229.
+- [x] **HYGIENE-2026-726** ruff I001: `companion/lifecycle_invariants.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec26-725` / pull/4229.
+- [x] **HYGIENE-2026-727** ruff I001: `companion/llm_runtime_events.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec26-725` / pull/4229.
