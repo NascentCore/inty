@@ -223,6 +223,31 @@ def _langsmith_parent_turn_flags_from_companion_track(
     return inner_tick_turn, inner_tick_activity, implicit_user_signed_on
 
 
+def _langsmith_parent_turn_flags_resolved(
+    *,
+    companion_turn_track: CompanionTurnTrack | None,
+    inner_tick_turn: bool,
+    inner_tick_activity: InnerTickActivity | None,
+    implicit_user_signed_on: bool,
+) -> tuple[bool, InnerTickActivity | None, bool]:
+    """Prefer companion track flags when the turn track is known."""
+    if companion_turn_track is None:
+        return inner_tick_turn, inner_tick_activity, implicit_user_signed_on
+    return _langsmith_parent_turn_flags_from_companion_track(
+        companion_turn_track
+    )
+
+
+def _langsmith_parent_turn_lane_for_track(
+    *,
+    companion_turn_track: CompanionTurnTrack | None,
+    descriptor_lane: str,
+) -> str:
+    if companion_turn_track is None:
+        return descriptor_lane
+    return langsmith_inty_turn_lane_for_companion_track(companion_turn_track)
+
+
 def _resolve_langsmith_parent_turn_context(
     *,
     user_id: str,
@@ -235,14 +260,14 @@ def _resolve_langsmith_parent_turn_context(
 ) -> _LangsmithParentTurnContext:
     uid = (user_id or "").strip()
     cid = (companion_id or "").strip()
-    if companion_turn_track is not None:
-        (
-            inner_tick_turn,
-            inner_tick_activity,
-            implicit_user_signed_on,
-        ) = _langsmith_parent_turn_flags_from_companion_track(
-            companion_turn_track
+    inner_tick_turn, inner_tick_activity, implicit_user_signed_on = (
+        _langsmith_parent_turn_flags_resolved(
+            companion_turn_track=companion_turn_track,
+            inner_tick_turn=inner_tick_turn,
+            inner_tick_activity=inner_tick_activity,
+            implicit_user_signed_on=implicit_user_signed_on,
         )
+    )
     run_name, run_tags, turn_lane, lane_inputs = (
         _companion_turn_langsmith_root_descriptor(
             user_id=uid,
@@ -252,10 +277,10 @@ def _resolve_langsmith_parent_turn_context(
             implicit_user_signed_on=implicit_user_signed_on,
         )
     )
-    if companion_turn_track is not None:
-        turn_lane = langsmith_inty_turn_lane_for_companion_track(
-            companion_turn_track
-        )
+    turn_lane = _langsmith_parent_turn_lane_for_track(
+        companion_turn_track=companion_turn_track,
+        descriptor_lane=turn_lane,
+    )
     return _LangsmithParentTurnContext(
         inner_tick_turn=inner_tick_turn,
         inner_tick_activity=inner_tick_activity,

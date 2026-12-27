@@ -613,19 +613,13 @@ def _load_prompt_bundle_persona_world_slices(
     )
 
 
-def _gather_prompt_bundle_memdoc_slices_from_store(
-    store: MemoryStore,
+def _prompt_bundle_loaded_memdocs_from_persona_world_and_memory(
     *,
-    meta: ContextMeta,
-    day: str,
+    persona_world: _PromptBundlePersonaWorldSlices,
+    memory_long: str,
+    daily_md: str,
 ) -> _PromptBundleLoadedMemDocs:
-    """Load persona, memory injection, and world MemDoc bodies for one assembly pass."""
-    memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
-        store,
-        meta=meta,
-        day=day,
-    )
-    persona_world = _load_prompt_bundle_persona_world_slices(store)
+    """Merge persona/world MemDoc bodies with memory-injection slices."""
     return _prompt_bundle_loaded_memdocs(
         identity=persona_world.identity,
         soul=persona_world.soul,
@@ -642,6 +636,26 @@ def _gather_prompt_bundle_memdoc_slices_from_store(
         about_md=persona_world.about_md,
         significance_perception_md=persona_world.significance_perception_md,
         output_format_im_dm_md=persona_world.output_format_im_dm_md,
+    )
+
+
+def _gather_prompt_bundle_memdoc_slices_from_store(
+    store: MemoryStore,
+    *,
+    meta: ContextMeta,
+    day: str,
+) -> _PromptBundleLoadedMemDocs:
+    """Load persona, memory injection, and world MemDoc bodies for one assembly pass."""
+    memory_long, daily_md = _read_prompt_bundle_memory_injection_slices(
+        store,
+        meta=meta,
+        day=day,
+    )
+    persona_world = _load_prompt_bundle_persona_world_slices(store)
+    return _prompt_bundle_loaded_memdocs_from_persona_world_and_memory(
+        persona_world=persona_world,
+        memory_long=memory_long,
+        daily_md=daily_md,
     )
 
 
