@@ -7,7 +7,6 @@ from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     ABOUT_MD_REL,
     AI_PRIVATE_JSONL_REL,
-    AI_PRIVATE_MD_REL,
     AXIOM_MD_REL,
     BOOTSTRAP_MD_REL,
     BOOTSTRAP_TELEGRAM_PROFILE_MD_REL,
@@ -88,7 +87,6 @@ def test_memory_store_scope_paths_properties() -> None:
     assert p.transcript_inner_tick == TRANSCRIPT_INNER_TICK_JSONL_REL
     assert p.tool_background_jsonl == TOOL_BACKGROUND_JSONL_REL
     assert p.context_json == CONTEXT_JSON_REL
-    assert p.ai_private_md == AI_PRIVATE_MD_REL
     assert p.ai_private_jsonl == AI_PRIVATE_JSONL_REL
     assert p.chat_history_md == CHAT_HISTORY_MD_REL
     assert p.techno_core_events_jsonl == TECHNO_CORE_EVENTS_JSONL_REL

@@ -11,7 +11,6 @@ from app.core.companion_harness.memory.memory_store_document_mapping import (
 )
 from app.core.companion_harness.memory.memory_store_path_constants import (
     AI_PRIVATE_JSONL_REL,
-    AI_PRIVATE_MD_REL,
     CHANNELS_MD_REL,
     COMPANION_CONTEXT_COMPACTION_STATE_JSON_REL,
     COMPANION_DREAMING_STATE_JSON_REL,
@@ -76,7 +75,6 @@ def test_roundtrip_static_paths() -> None:
         TRANSCRIPT_JSONL_REL,
         TRANSCRIPT_INNER_TICK_JSONL_REL,
         CONTEXT_JSON_REL,
-        AI_PRIVATE_MD_REL,
         AI_PRIVATE_JSONL_REL,
         TOOL_BACKGROUND_JSONL_REL,
         GENERATED_IMAGES_INDEX_JSONL_REL,
@@ -129,7 +127,6 @@ def test_rel_to_kind_static_paths_match_scope_path_accessors() -> None:
         (TRANSCRIPT_JSONL_REL, default_paths, "transcript"),
         (TRANSCRIPT_INNER_TICK_JSONL_REL, default_paths, "transcript_inner_tick"),
         (CONTEXT_JSON_REL, default_paths, "context_json"),
-        (AI_PRIVATE_MD_REL, default_paths, "ai_private_md"),
         (AI_PRIVATE_JSONL_REL, default_paths, "ai_private_jsonl"),
         (TOOL_BACKGROUND_JSONL_REL, default_paths, "tool_background_jsonl"),
         (
