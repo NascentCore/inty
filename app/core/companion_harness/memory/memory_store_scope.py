@@ -11,7 +11,6 @@ from .memory_store import MemoryStore
 from .memory_store_path_constants import (
     ABOUT_MD_REL,
     AI_PRIVATE_JSONL_REL,
-    AI_PRIVATE_MD_REL,
     AXIOM_MD_REL,
     BOOTSTRAP_MD_REL,
     BOOTSTRAP_TELEGRAM_PROFILE_MD_REL,
@@ -211,10 +210,6 @@ class MemoryStoreScopePaths:
     @property
     def context_json(self) -> str:
         return CONTEXT_JSON_REL
-
-    @property
-    def ai_private_md(self) -> str:
-        return AI_PRIVATE_MD_REL
 
     @property
     def ai_private_jsonl(self) -> str:

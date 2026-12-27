@@ -9,7 +9,6 @@ from typing import Final
 
 from .memory_store_path_constants import (
     AI_PRIVATE_JSONL_REL,
-    AI_PRIVATE_MD_REL,
     CHANNELS_MD_REL,
     COMPANION_CONTEXT_COMPACTION_STATE_JSON_REL,
     COMPANION_DREAMING_STATE_JSON_REL,
@@ -77,7 +76,6 @@ class CompanionMemoryDocumentKind(str, Enum):
     TRANSCRIPT = "transcript"
     TRANSCRIPT_INNER_TICK = "transcript_inner_tick"
     CONTEXT_JSON = "context_json"
-    AI_PRIVATE_MD = "ai_private_md"
     AI_PRIVATE_JSONL = "ai_private_jsonl"
     TOOL_BACKGROUND_JSONL = "tool_background_jsonl"
     GENERATED_IMAGES_INDEX_JSONL = "generated_images_index_jsonl"
@@ -134,8 +132,6 @@ _REL_TO_KIND: dict[str, tuple[CompanionMemoryDocumentKind, date | None]] = {
         None,
     ),
     CONTEXT_JSON_REL: (CompanionMemoryDocumentKind.CONTEXT_JSON, None),
-    # TODO(rename-memory-doc): Rename ai_private.md to AI_PRIVATE.md (with migration). — #3817
-    AI_PRIVATE_MD_REL: (CompanionMemoryDocumentKind.AI_PRIVATE_MD, None),
     # Inner thoughts about the user (MONOLOG)—not LIFE_CURRENTS virtual-world activity.
     # TODO(ai-private-jsonl-write): append-only write; not in write allowlist today (#3375, #3341).
     AI_PRIVATE_JSONL_REL: (CompanionMemoryDocumentKind.AI_PRIVATE_JSONL, None),

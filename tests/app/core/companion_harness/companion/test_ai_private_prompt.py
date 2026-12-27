@@ -16,12 +16,15 @@ from app.core.companion_harness.memory.memory_store_path_constants import (
 from app.core.companion_harness.companion.scope import CompanionScope
 
 
-def test_get_ai_private_jsonl_extracts_text_field(tmp_path: Path) -> None:
+def test_get_ai_private_jsonl_extracts_structured_thoughts(tmp_path: Path) -> None:
     sc = CompanionScope("ap", "a", f"jl-{tmp_path.name}")
     store = MemoryStore(scope=sc, repository=None)
     store.write_document(
         AI_PRIVATE_JSONL_REL,
-        '{"text": "first note"}\n{"content": "second"}\n',
+        (
+            '{"uuid":"a","ts":"2026-01-01T00:00:00Z","text":"first note"}\n'
+            '{"uuid":"b","ts":"2026-01-01T00:01:00Z","text":"second"}\n'
+        ),
     )
     out = get_ai_private_jsonl_text_for_prompt(store)
     assert out == "first note\nsecond"
