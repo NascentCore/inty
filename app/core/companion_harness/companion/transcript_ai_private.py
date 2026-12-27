@@ -126,6 +126,33 @@ def persist_ai_private_splice_if_applicable(
     )
 
 
+def _hydrated_messages_for_ai_private_manifest(
+    row: ChatMessage,
+    *,
+    index: dict[str, AiPrivateThought],
+) -> list[ChatMessage]:
+    hydrated: list[ChatMessage] = []
+    for thought_uuid in row.ai_private_thought_uuids or []:
+        thought = index.get(thought_uuid)
+        if thought is None:
+            logger.warning(
+                "ai_private manifest hydrate missing thought uuid={} manifest_uuid={}",
+                thought_uuid,
+                row.uuid,
+            )
+            continue
+        hydrated.append(
+            ChatMessage(
+                role="assistant",
+                content=thought.text,
+                ts=thought.ts,
+                uuid=thought.uuid,
+                source=AI_PRIVATE_HYDRATED_SOURCE,
+            )
+        )
+    return hydrated
+
+
 def expand_manifest_rows(
     store: MemoryStore, rows: list[ChatMessage]
 ) -> list[ChatMessage]:
@@ -136,25 +163,9 @@ def expand_manifest_rows(
         if not is_ai_private_splice_manifest(row):
             out.append(row)
             continue
-        uuids = row.ai_private_thought_uuids or []
-        for thought_uuid in uuids:
-            thought = index.get(thought_uuid)
-            if thought is None:
-                logger.warning(
-                    "ai_private manifest hydrate missing thought uuid={} manifest_uuid={}",
-                    thought_uuid,
-                    row.uuid,
-                )
-                continue
-            out.append(
-                ChatMessage(
-                    role="assistant",
-                    content=thought.text,
-                    ts=thought.ts,
-                    uuid=thought.uuid,
-                    source=AI_PRIVATE_HYDRATED_SOURCE,
-                )
-            )
+        out.extend(
+            _hydrated_messages_for_ai_private_manifest(row, index=index)
+        )
     return out
 
 
