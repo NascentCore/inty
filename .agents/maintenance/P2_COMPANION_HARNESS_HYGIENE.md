@@ -709,6 +709,6 @@ Open PRs checked: #4229 (`cursor/agent-maintenance-tasks-dec26-725`), #4226 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec27-728`)
 
-- [ ] **HYGIENE-2026-728** ruff I001: `companion/proactive_chat.py` import sort. Claimed in `cursor/agent-maintenance-tasks-dec27-728`.
-- [ ] **HYGIENE-2026-729** ruff I001: `companion/transcript_ai_private.py` import sort. Claimed in `cursor/agent-maintenance-tasks-dec27-728`.
-- [ ] **HYGIENE-2026-730** ruff I001: `companion/turn_deps.py` import sort. Claimed in `cursor/agent-maintenance-tasks-dec27-728`.
+- [x] **HYGIENE-2026-728** ruff I001: `companion/proactive_chat.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec27-728` / pull/4232.
+- [x] **HYGIENE-2026-729** ruff I001: `companion/transcript_ai_private.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec27-728` / pull/4232.
+- [x] **HYGIENE-2026-730** ruff I001: `companion/turn_deps.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec27-728` / pull/4232.
