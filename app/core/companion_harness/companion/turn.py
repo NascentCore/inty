@@ -1011,30 +1011,41 @@ def _assemble_companion_turn_prepared(
     )
 
 
+def _companion_turn_prepare_runtime_header(
+    user_text: str,
+    *,
+    track: CompanionTurnTrack,
+    deps: CompanionTurnDeps,
+) -> tuple[CompanionTurnDeps, CompanionTurnRuntimeFlags, str]:
+    """Enrich client time, resolve track flags, and log turn prepare start."""
+    deps = _enrich_companion_turn_deps_client_time(deps)
+    runtime_flags = resolve_turn_runtime_flags(
+        track=track,
+        user_text=user_text,
+        implicit_signal_bundle=deps.runtime_context.implicit_signal_bundle,
+    )
+    effective_user_text = runtime_flags.effective_user_text
+    _log_companion_turn_prepare_start(
+        store=deps.store,
+        track=track,
+        user_text=effective_user_text,
+        inner_tick_turn=runtime_flags.inner_tick_turn,
+        route_inner_activity=runtime_flags.route_inner_activity,
+        llm_client=deps.llm_client,
+    )
+    return deps, runtime_flags, effective_user_text
+
+
 async def _prepare_companion_turn_execution(
     user_text: str,
     *,
     track: CompanionTurnTrack,
     deps: CompanionTurnDeps,
 ) -> _CompanionTurnPrepared:
-    deps = _enrich_companion_turn_deps_client_time(deps)
-    implicit_signal_bundle = deps.runtime_context.implicit_signal_bundle
-
-    runtime_flags = resolve_turn_runtime_flags(
+    deps, runtime_flags, user_text = _companion_turn_prepare_runtime_header(
+        user_text,
         track=track,
-        user_text=user_text,
-        implicit_signal_bundle=implicit_signal_bundle,
-    )
-    user_text = runtime_flags.effective_user_text
-    inner_tick_turn = runtime_flags.inner_tick_turn
-
-    _log_companion_turn_prepare_start(
-        store=deps.store,
-        track=track,
-        user_text=user_text,
-        inner_tick_turn=inner_tick_turn,
-        route_inner_activity=runtime_flags.route_inner_activity,
-        llm_client=deps.llm_client,
+        deps=deps,
     )
 
     tail_ctx, prompt_plan = await _companion_turn_prepare_loaded_plan(

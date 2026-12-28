@@ -273,6 +273,51 @@ def _append_runtime_channel_system_extras(
     return out
 
 
+def _settled_inner_tick_capability_slice_dicts(
+    *,
+    bundle: PromptBundle,
+) -> list[dict[str, Any]]:
+    """Capability slices for settled inner-tick chat (no OpenAI tool API)."""
+    return _capability_system_messages(
+        bundle=bundle,
+        tools_on=False,
+        chat_branch_no_tool_api=False,
+        tool_side_compact=False,
+        inner_tick_turn=True,
+        interactive_bootstrap_active=False,
+    )
+
+
+def _settled_inner_tick_persona_slice_dicts(
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+) -> list[dict[str, Any]]:
+    """Persona slices for settled inner-tick chat."""
+    return _persona_system_messages(
+        bundle=bundle,
+        context=context,
+        inner_tick_turn=True,
+        skip_memory_blocks=False,
+        include_significance_perception_slice=False,
+        interactive_bootstrap_active=False,
+    )
+
+
+def _settled_inner_tick_proactive_output_slice_dicts() -> list[dict[str, Any]]:
+    """Structured proactive output contract for settled inner-tick chat."""
+    return _output_system_messages(
+        inner_tick_turn=True,
+        tick_proactive=True,
+        tools_on=False,
+        tool_side_compact=False,
+        async_foreground_chat_stack=False,
+        interactive_bootstrap_active=False,
+        include_significance_perception_slice=False,
+        chat_branch_no_tool_api=False,
+    )
+
+
 def _settled_inner_tick_chat_core_slice_dicts(
     *,
     bundle: PromptBundle,
@@ -280,38 +325,14 @@ def _settled_inner_tick_chat_core_slice_dicts(
 ) -> list[dict[str, Any]]:
     """Capability, persona, and proactive output slices for settled inner-tick chat."""
     slices: list[dict[str, Any]] = []
+    slices.extend(_settled_inner_tick_capability_slice_dicts(bundle=bundle))
     slices.extend(
-        _capability_system_messages(
-            bundle=bundle,
-            tools_on=False,
-            chat_branch_no_tool_api=False,
-            tool_side_compact=False,
-            inner_tick_turn=True,
-            interactive_bootstrap_active=False,
-        )
-    )
-    slices.extend(
-        _persona_system_messages(
+        _settled_inner_tick_persona_slice_dicts(
             bundle=bundle,
             context=context,
-            inner_tick_turn=True,
-            skip_memory_blocks=False,
-            include_significance_perception_slice=False,
-            interactive_bootstrap_active=False,
         )
     )
-    slices.extend(
-        _output_system_messages(
-            inner_tick_turn=True,
-            tick_proactive=True,
-            tools_on=False,
-            tool_side_compact=False,
-            async_foreground_chat_stack=False,
-            interactive_bootstrap_active=False,
-            include_significance_perception_slice=False,
-            chat_branch_no_tool_api=False,
-        )
-    )
+    slices.extend(_settled_inner_tick_proactive_output_slice_dicts())
     return slices
 
 

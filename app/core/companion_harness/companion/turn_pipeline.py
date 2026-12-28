@@ -594,6 +594,23 @@ def _build_companion_turn_prompt_plan_from_resolved_tools(
     )
 
 
+def _bootstrap_empty_companion_turn_prompt_plan(
+    *,
+    track: CompanionTurnTrack,
+    implicit_sign_on_turn: bool,
+) -> CompanionTurnPromptPlan:
+    """Bootstrap user chat defers message assembly to AgenticLoop bootstrap plugin."""
+    return CompanionTurnPromptPlan(
+        tools_for_turn=companion_tools_for_turn(
+            track=track,
+            implicit_user_signed_on_turn=implicit_sign_on_turn,
+        ),
+        system_messages=[],
+        messages=[],
+        transcript_compaction=None,
+    )
+
+
 def build_companion_turn_prompt_plan(
     *,
     store: MemoryStore,
@@ -609,14 +626,9 @@ def build_companion_turn_prompt_plan(
     """Assemble system messages and final request messages."""
     match track:
         case CompanionTurnTrack.USER_CHAT_BOOTSTRAP:
-            return CompanionTurnPromptPlan(
-                tools_for_turn=companion_tools_for_turn(
-                    track=track,
-                    implicit_user_signed_on_turn=implicit_sign_on_turn,
-                ),
-                system_messages=[],
-                messages=[],
-                transcript_compaction=None,
+            return _bootstrap_empty_companion_turn_prompt_plan(
+                track=track,
+                implicit_sign_on_turn=implicit_sign_on_turn,
             )
         case _:
             resolved = _resolve_turn_tools_and_system_messages(
