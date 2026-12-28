@@ -782,6 +782,63 @@ def _log_tool_bg_no_tool_calls_early_exit(
         )
 
 
+def _tool_bg_abort_continue_round_on_timeout(
+    *,
+    tool_api_id: str,
+    exc: TimeoutError,
+    llm_round_timeout_sec: float,
+    active_round: int,
+    trace_id: str,
+    user_msg_uuid: str,
+) -> None:
+    """Record inference failure and abort the background tool loop on round timeout."""
+    record_llm_inference_failure(
+        model=tool_api_id,
+        exc=exc,
+        foreground_timeout_sec=llm_round_timeout_sec,
+    )
+    logger.warning(
+        "repl.turn.bg continue round timed out trace_id={} "
+        "user_msg_uuid={} round={} timeout_sec={}",
+        trace_id,
+        user_msg_uuid,
+        active_round,
+        llm_round_timeout_sec,
+    )
+    raise BackgroundToolLoopAborted from exc
+
+
+async def _invoke_tool_bg_continue_completion_round(
+    *,
+    resolved_client: Any,
+    chat_completion_sync: ChatCompletionsSyncPort,
+    messages_payload: list[dict[str, Any]],
+    tool_api_id: str,
+    tools: list[Any],
+    langsmith_slice: CompanionTurnLangsmithSlice,
+    llm_round_timeout_sec: float,
+    active_round: int,
+) -> Any:
+    """Single sync chat completion for one tool-background continue round."""
+    return await asyncio.wait_for(
+        asyncio.to_thread(
+            chat_completion_sync,
+            resolved_client,
+            model=tool_api_id,
+            messages_payload=messages_payload,
+            tools=tools,
+            langsmith_extra=langsmith_slice.tool_call_extra(
+                phase_suffix=SOURCE_TOOL_BACKGROUND_CONTINUE,
+                extra_metadata={
+                    INTY_TOOL_BG_ROUND_METADATA_KEY: active_round,
+                },
+            ),
+            high_reasoning=True,
+        ),
+        timeout=llm_round_timeout_sec,
+    )
+
+
 async def _await_tool_bg_continue_completion_round(
     *,
     resolved_client: Any,
@@ -796,38 +853,25 @@ async def _await_tool_bg_continue_completion_round(
     user_msg_uuid: str,
 ) -> Any:
     try:
-        return await asyncio.wait_for(
-            asyncio.to_thread(
-                chat_completion_sync,
-                resolved_client,
-                model=tool_api_id,
-                messages_payload=messages_payload,
-                tools=tools,
-                langsmith_extra=langsmith_slice.tool_call_extra(
-                    phase_suffix=SOURCE_TOOL_BACKGROUND_CONTINUE,
-                    extra_metadata={
-                        INTY_TOOL_BG_ROUND_METADATA_KEY: active_round,
-                    },
-                ),
-                high_reasoning=True,
-            ),
-            timeout=llm_round_timeout_sec,
+        return await _invoke_tool_bg_continue_completion_round(
+            resolved_client=resolved_client,
+            chat_completion_sync=chat_completion_sync,
+            messages_payload=messages_payload,
+            tool_api_id=tool_api_id,
+            tools=tools,
+            langsmith_slice=langsmith_slice,
+            llm_round_timeout_sec=llm_round_timeout_sec,
+            active_round=active_round,
         )
     except TimeoutError as exc:
-        record_llm_inference_failure(
-            model=tool_api_id,
+        _tool_bg_abort_continue_round_on_timeout(
+            tool_api_id=tool_api_id,
             exc=exc,
-            foreground_timeout_sec=llm_round_timeout_sec,
+            llm_round_timeout_sec=llm_round_timeout_sec,
+            active_round=active_round,
+            trace_id=trace_id,
+            user_msg_uuid=user_msg_uuid,
         )
-        logger.warning(
-            "repl.turn.bg continue round timed out trace_id={} "
-            "user_msg_uuid={} round={} timeout_sec={}",
-            trace_id,
-            user_msg_uuid,
-            active_round,
-            llm_round_timeout_sec,
-        )
-        raise BackgroundToolLoopAborted from exc
 
 
 def _tool_bg_bump_continue_round_progress(

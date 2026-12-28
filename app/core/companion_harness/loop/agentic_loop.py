@@ -918,6 +918,17 @@ async def _prompt_plan_tool_loop_through_openai_rounds(
     return loop_result, acc, interim_state, t_api
 
 
+def _prompt_plan_tool_loop_foreground_langsmith_extra(
+    context: AgenticLoopContext,
+) -> dict[str, Any]:
+    """LangSmith extras for one in-turn prompt-plan tool loop."""
+    execution = context.execution
+    return context.langsmith.turn_slice.foreground_invocation_extra(
+        source=execution.foreground_source.value,
+        extra_metadata=None,
+    )
+
+
 async def _run_prompt_plan_tool_loop(
     context: AgenticLoopContext,
     *,
@@ -936,10 +947,7 @@ async def _run_prompt_plan_tool_loop(
     trace_id = context.trace_id
     prompt_plan = context.prompt_plan
     chat_model = llm_client.resolve_model("chat")
-    langsmith_extra = context.langsmith.turn_slice.foreground_invocation_extra(
-        source=execution.foreground_source.value,
-        extra_metadata=None,
-    )
+    langsmith_extra = _prompt_plan_tool_loop_foreground_langsmith_extra(context)
     loop_result, acc, interim_state, t_api = (
         await _prompt_plan_tool_loop_through_openai_rounds(
             context,
