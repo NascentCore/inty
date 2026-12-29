@@ -709,7 +709,7 @@ Open PRs checked: #4235 (`cursor/agent-maintenance-tasks-dec28-731`), #4232 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec29-734`)
 
-- [ ] **HYGIENE-2026-734** ruff I001: `memory/client_time_from_memory_store.py` import sort.
-- [ ] **HYGIENE-2026-735** ruff I001: `memory/living_sphere_curator.py` import sort.
-- [ ] **HYGIENE-2026-736** ruff I001: `loop/context.py` import sort.
-- [ ] **HYGIENE-2026-737** ruff I001: `loop/track_policy.py` import sort.
+- [x] **HYGIENE-2026-734** ruff I001: `memory/client_time_from_memory_store.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec29-734` / pull/4238.
+- [x] **HYGIENE-2026-735** ruff I001: `memory/living_sphere_curator.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec29-734` / pull/4238.
+- [x] **HYGIENE-2026-736** ruff I001: `loop/context.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec29-734` / pull/4238.
+- [x] **HYGIENE-2026-737** ruff I001: `loop/track_policy.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec29-734` / pull/4238.
