@@ -92,7 +92,7 @@ def _dispatch_memory_store_update_user_md(
     return tool_update_user_md(store, raw_items)
 
 
-def _dispatch_memory_store_tool_by_name(
+def _dispatch_memory_store_repository_tool_by_name(
     *,
     store: MemoryStore,
     name: str,
@@ -100,7 +100,7 @@ def _dispatch_memory_store_tool_by_name(
     write_allowlist: frozenset[str] | None,
     deps: _MemoryStoreToolDispatchDeps,
 ) -> str | None:
-    """Route one MemoryStore tool name; ``None`` when this dispatcher does not handle it."""
+    """Route list/read/write/mkdir MemoryStore tools; ``None`` if ``name`` is not handled."""
     match name:
         case "memory_store_list_paths":
             return _dispatch_memory_store_list_paths(
@@ -129,6 +129,29 @@ def _dispatch_memory_store_tool_by_name(
                 arguments,
                 deps.tool_memory_store_mkdir,
             )
+        case _:
+            return None
+
+
+def _dispatch_memory_store_tool_by_name(
+    *,
+    store: MemoryStore,
+    name: str,
+    arguments: dict[str, Any],
+    write_allowlist: frozenset[str] | None,
+    deps: _MemoryStoreToolDispatchDeps,
+) -> str | None:
+    """Route one MemoryStore tool name; ``None`` when this dispatcher does not handle it."""
+    repo_result = _dispatch_memory_store_repository_tool_by_name(
+        store=store,
+        name=name,
+        arguments=arguments,
+        write_allowlist=write_allowlist,
+        deps=deps,
+    )
+    if repo_result is not None:
+        return repo_result
+    match name:
         case CompanionToolName.UPDATE_USER_MD.value:
             return _dispatch_memory_store_update_user_md(
                 store,
