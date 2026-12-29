@@ -147,7 +147,10 @@ def _github_issue_harness_runtime_events_block(snapshot: HarnessSnapshot) -> str
     return "_none_"
 
 
-def _github_issue_harness_excerpt_section(snapshot: HarnessSnapshot) -> str:
+def _github_issue_harness_context_transcript_markdown(
+    snapshot: HarnessSnapshot,
+) -> str:
+    """Markdown blocks for context.json and transcript tail (GitHub body caps)."""
     context_excerpt = truncate_text(
         snapshot.context_json,
         GITHUB_BODY_MEMORY_DOC_MAX_CHARS,
@@ -156,12 +159,8 @@ def _github_issue_harness_excerpt_section(snapshot: HarnessSnapshot) -> str:
         snapshot.transcript_tail,
         GITHUB_BODY_TRANSCRIPT_MAX_CHARS,
     )
-    memory_block = _github_issue_harness_memory_docs_block(snapshot)
-    runtime_block = _github_issue_harness_runtime_events_block(snapshot)
     return "\n".join(
         [
-            "## Harness snapshot excerpt (GitHub body caps: transcript 2k, memory 500/doc)",
-            "",
             "### context.json",
             "```",
             context_excerpt,
@@ -171,6 +170,19 @@ def _github_issue_harness_excerpt_section(snapshot: HarnessSnapshot) -> str:
             "```",
             transcript_excerpt,
             "```",
+        ]
+    )
+
+
+def _github_issue_harness_excerpt_section(snapshot: HarnessSnapshot) -> str:
+    memory_block = _github_issue_harness_memory_docs_block(snapshot)
+    runtime_block = _github_issue_harness_runtime_events_block(snapshot)
+    context_transcript = _github_issue_harness_context_transcript_markdown(snapshot)
+    return "\n".join(
+        [
+            "## Harness snapshot excerpt (GitHub body caps: transcript 2k, memory 500/doc)",
+            "",
+            context_transcript,
             "",
             "### memory docs (truncated)",
             memory_block,

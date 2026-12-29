@@ -367,6 +367,71 @@ def _build_modify_image_i2i_kwargs(
     return kwargs
 
 
+@dataclass(frozen=True)
+class _ModifyImageI2iPrepared:
+    """Validated source resolution and Fal kwargs for one modify_image i2i call."""
+
+    gcs_base: str
+    source_resolution: _ModifyImageSourceResolution
+    kwargs: dict[str, Any]
+
+
+def _prepare_modify_image_i2i(
+    store: MemoryStore,
+    *,
+    prompt: str,
+    source_path: Path | None,
+    source_image_url: str | None,
+    image_size: str | None,
+    num_inference_steps: int | None,
+    strength: float | None,
+) -> tuple[str | None, _ModifyImageI2iPrepared | None]:
+    """Return validation error text or prepared Fal inputs for modify_image."""
+    source_error = _validate_modify_image_source(source_path, source_image_url)
+    if source_error is not None:
+        return source_error, None
+    gcs_base = _gcs_uri_base_for_store(store)
+    source_resolution = _resolve_modify_image_source(
+        store,
+        source_path=source_path,
+        source_image_url=source_image_url,
+        gcs_base=gcs_base,
+    )
+    kwargs = _build_modify_image_i2i_kwargs(
+        prompt=prompt,
+        image_url_for_fal=source_resolution.image_url_for_fal,
+        image_size=image_size,
+        num_inference_steps=num_inference_steps,
+        strength=strength,
+    )
+    return None, _ModifyImageI2iPrepared(
+        gcs_base=gcs_base,
+        source_resolution=source_resolution,
+        kwargs=kwargs,
+    )
+
+
+def _record_modify_image_i2i_result(
+    store: MemoryStore,
+    *,
+    result: Any,
+    persona_revision_id: str,
+    source_resolution: _ModifyImageSourceResolution,
+    source_image_url: str | None,
+) -> None:
+    """Persist one modify_image asset row and provenance into the image index."""
+    _record_image_asset(
+        store,
+        result,
+        tool_name="modify_image",
+        persona_revision_id=persona_revision_id,
+        source_asset_id=source_resolution.source_asset_id,
+        source_persona_revision_id=source_resolution.source_persona_revision_id,
+        source_image_relative_path=source_resolution.source_rel_for_index,
+        source_image_url=source_image_url,
+    )
+
+
 async def _invoke_modify_image_i2i(
     kwargs: dict[str, Any],
     gcs_base: str,
@@ -405,34 +470,24 @@ async def run_modify_image_z_image_turbo(
 ) -> str:
     _load_dotenv_if_present()
 
-    source_error = _validate_modify_image_source(source_path, source_image_url)
-    if source_error is not None:
-        return source_error
-
-    gcs_base = _gcs_uri_base_for_store(store)
-    source_resolution = _resolve_modify_image_source(
+    source_error, prepared = _prepare_modify_image_i2i(
         store,
+        prompt=prompt,
         source_path=source_path,
         source_image_url=source_image_url,
-        gcs_base=gcs_base,
-    )
-    kwargs = _build_modify_image_i2i_kwargs(
-        prompt=prompt,
-        image_url_for_fal=source_resolution.image_url_for_fal,
         image_size=image_size,
         num_inference_steps=num_inference_steps,
         strength=strength,
     )
-    result = await _invoke_modify_image_i2i(kwargs, gcs_base)
-
-    _record_image_asset(
+    if source_error is not None:
+        return source_error
+    assert prepared is not None
+    result = await _invoke_modify_image_i2i(prepared.kwargs, prepared.gcs_base)
+    _record_modify_image_i2i_result(
         store,
-        result,
-        tool_name="modify_image",
+        result=result,
         persona_revision_id=persona_revision_id,
-        source_asset_id=source_resolution.source_asset_id,
-        source_persona_revision_id=source_resolution.source_persona_revision_id,
-        source_image_relative_path=source_resolution.source_rel_for_index,
+        source_resolution=prepared.source_resolution,
         source_image_url=source_image_url,
     )
     return _format_modify_image_success(prompt)

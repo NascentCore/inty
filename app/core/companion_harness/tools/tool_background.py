@@ -1864,16 +1864,14 @@ def _tool_bg_prepare_kickoff_session(
     )
 
 
-def _tool_bg_kickoff_from_initial_response(
+def _tool_bg_kickoff_loop_run_context(
     *,
     session: _ToolBgKickoffSession,
-    initial_response: Any,
     memory_store: MemoryStore,
     config: _ToolBgKickoffLoopConfig,
-) -> _ToolBgLoopKickoff:
-    session.progress.rounds_used = 1
-    session.progress.active_round = session.progress.rounds_used
-    run_ctx = _tool_bg_new_loop_run_context(
+) -> _ToolBgLoopRunContext:
+    """Build per-loop run context after kickoff session marks round one active."""
+    return _tool_bg_new_loop_run_context(
         memory_store=memory_store,
         scope_registry_key=session.scope_registry_key,
         transcript_append_rel=session.transcript_append_rel,
@@ -1896,6 +1894,22 @@ def _tool_bg_kickoff_from_initial_response(
         on_event=config.on_event,
         activity_label=config.activity_label,
         execute_tool_call_fn=config.execute_tool_call_fn,
+    )
+
+
+def _tool_bg_kickoff_from_initial_response(
+    *,
+    session: _ToolBgKickoffSession,
+    initial_response: Any,
+    memory_store: MemoryStore,
+    config: _ToolBgKickoffLoopConfig,
+) -> _ToolBgLoopKickoff:
+    session.progress.rounds_used = 1
+    session.progress.active_round = session.progress.rounds_used
+    run_ctx = _tool_bg_kickoff_loop_run_context(
+        session=session,
+        memory_store=memory_store,
+        config=config,
     )
     return _ToolBgLoopKickoff(
         run_ctx=run_ctx,
