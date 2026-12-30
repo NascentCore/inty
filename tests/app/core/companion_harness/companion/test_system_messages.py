@@ -321,14 +321,17 @@ def test_system_messages_include_weixin_clawbot_alias_for_weixin_channel() -> (
 
 
 def test_telegram_bootstrap_injects_profile_collection_slice() -> None:
-    from app.core.companion_harness.memory.user_md_identity import (
-        load_user_md_template_text,
+    from app.core.companion_harness.memory.memory_store_path_constants import (
+        USER_MD_REL,
+    )
+    from app.core.companion_harness.memory.memory_store_scope import (
+        load_template_seed_text,
     )
 
     bundle = PromptBundle(
         identity="identity",
         soul="soul",
-        user_md=load_user_md_template_text(),
+        user_md=load_template_seed_text(USER_MD_REL),
         memory_md="",
     )
     contents = _bootstrap_system_contents(

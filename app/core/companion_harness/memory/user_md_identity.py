@@ -12,12 +12,6 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from app.core.companion_harness.memory.memory_store_path_constants import (
-    USER_MD_REL as USER_MD_REL,
-)
-from app.core.companion_harness.memory.memory_store_scope import (
-    load_template_seed_text,
-)
 from app.models.user import Gender
 from app.schemas.user import UserProfileSnapshot
 
@@ -170,6 +164,3 @@ def build_cohort_profile_probe_hint(user_md_text: str) -> str:
     )
 
 
-def load_user_md_template_text() -> str:
-    """Load package USER.md seed template for tests and sync checks."""
-    return load_template_seed_text(USER_MD_REL)
