@@ -10,11 +10,13 @@ from sqlalchemy import delete, select
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
+    USER_MD_REL,
+)
+from app.core.companion_harness.memory.memory_store_scope import (
+    load_template_seed_text,
 )
 from app.core.companion_harness.memory.user_md_identity import (
-    USER_MD_REL,
     UserIdentityFieldLabel,
-    load_user_md_template_text,
 )
 from app.core.companion_harness.companion.scope import CompanionScope
 from app.db.session import AsyncSessionLocal
@@ -40,7 +42,7 @@ def _store(tmp_path) -> MemoryStore:
 @pytest.mark.asyncio
 async def test_persist_user_profile_snapshot_dual_write(tmp_path) -> None:
     st = _store(tmp_path)
-    st.write_document(USER_MD_REL, load_user_md_template_text())
+    st.write_document(USER_MD_REL, load_template_seed_text(USER_MD_REL))
 
     async with AsyncSessionLocal() as db:
         user = await add_guest_user(

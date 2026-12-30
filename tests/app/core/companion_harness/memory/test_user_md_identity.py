@@ -11,7 +11,6 @@ from app.core.companion_harness.memory.user_md_identity import (
     identity_field_values_for_snapshot,
     is_identity_slot_unfilled,
     list_unfilled_identity_labels,
-    load_user_md_template_text,
 )
 from app.core.companion_harness.memory.memory_store_path_constants import (
     USER_MD_REL,
@@ -24,11 +23,7 @@ from app.schemas.user import UserAgeGroup, UserProfileSnapshot
 
 
 def _template_body() -> str:
-    return load_user_md_template_text()
-
-
-def test_load_user_md_template_text_matches_canonical_seed() -> None:
-    assert load_user_md_template_text() == load_template_seed_text(USER_MD_REL)
+    return load_template_seed_text(USER_MD_REL)
 
 
 def test_is_identity_slot_unfilled_empty_and_hint_only() -> None:

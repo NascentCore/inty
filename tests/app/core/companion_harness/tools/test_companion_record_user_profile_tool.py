@@ -12,9 +12,11 @@ from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     USER_MD_REL,
 )
+from app.core.companion_harness.memory.memory_store_scope import (
+    load_template_seed_text,
+)
 from app.core.companion_harness.memory.user_md_identity import (
     UserIdentityFieldLabel,
-    load_user_md_template_text,
 )
 from app.core.companion_harness.tools.companion_tool_runtime import (
     execute_tool_call,
@@ -48,7 +50,7 @@ async def test_companion_record_user_profile_dispatch_ok(tmp_path) -> None:
         user_id = user.id
 
     st = _store(tmp_path, user_id)
-    st.write_document(USER_MD_REL, load_user_md_template_text())
+    st.write_document(USER_MD_REL, load_template_seed_text(USER_MD_REL))
     args = json.dumps(
         {
             "gender": "FEMALE",

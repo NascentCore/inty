@@ -175,16 +175,18 @@ def test_tool_update_user_md_appends_custom_label(tmp_path: Path) -> None:
 def test_tool_update_user_md_inline_fills_identity_template(
     tmp_path: Path,
 ) -> None:
+    from app.core.companion_harness.memory.memory_store_scope import (
+        load_template_seed_text,
+    )
     from app.core.companion_harness.memory.user_md_identity import (
         UserIdentityFieldLabel,
-        load_user_md_template_text,
     )
 
     st = MemoryStore(
         scope=CompanionScope("tools", "a", f"{tmp_path.name}-inline"),
         repository=None,
     )
-    st.write_document(USER_MD_REL, load_user_md_template_text())
+    st.write_document(USER_MD_REL, load_template_seed_text(USER_MD_REL))
     out = _run_tool(
         st,
         "update_user_md",

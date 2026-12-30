@@ -30,7 +30,9 @@ from app.core.companion_harness.companion.turn_tail_user import (
 from app.core.companion_harness.memory.user_md_identity import (
     UserIdentityFieldLabel,
     fill_user_md_identity_fields,
-    load_user_md_template_text,
+)
+from app.core.companion_harness.memory.memory_store_scope import (
+    load_template_seed_text,
 )
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
@@ -107,7 +109,7 @@ def _bootstrap_tail_user() -> tuple[TurnTailUserMessage, ...]:
 
 
 def test_bootstrap_user_chat_prompt_injects_telegram_profile_slice() -> None:
-    user_md = load_user_md_template_text()
+    user_md = load_template_seed_text(USER_MD_REL)
     builder = _telegram_bootstrap_builder(user_md=user_md)
     plan = builder.build_bootstrap_user_chat_prompt(
         transcript_window=[],
@@ -126,7 +128,7 @@ def test_bootstrap_user_chat_prompt_omits_profile_slice_without_flag() -> None:
         bundle=PromptBundle(
             identity="identity",
             soul="soul",
-            user_md=load_user_md_template_text(),
+            user_md=load_template_seed_text(USER_MD_REL),
             memory_md="",
         ),
         context=ContextMeta(
@@ -153,7 +155,7 @@ def test_bootstrap_user_chat_prompt_omits_profile_slice_on_app_ws() -> None:
         bundle=PromptBundle(
             identity="identity",
             soul="soul",
-            user_md=load_user_md_template_text(),
+            user_md=load_template_seed_text(USER_MD_REL),
             memory_md="",
         ),
         context=ContextMeta(
@@ -273,7 +275,7 @@ def test_refresh_bootstrap_prefix_injects_telegram_profile_slice() -> None:
         ),
     )
     store.write_document(IDENTITY_MD_REL, "id")
-    store.write_document(USER_MD_REL, load_user_md_template_text())
+    store.write_document(USER_MD_REL, load_template_seed_text(USER_MD_REL))
     runtime = TurnRuntimeContext(
         channel=ChannelKind.TELEGRAM,
         implicit_signal_bundle=None,
@@ -302,7 +304,7 @@ def test_refresh_bootstrap_prefix_updates_probe_hint_after_partial_user_md() -> 
     None
 ):
     partial_user_md = fill_user_md_identity_fields(
-        load_user_md_template_text(),
+        load_template_seed_text(USER_MD_REL),
         {UserIdentityFieldLabel.GENDER: "男"},
     )
     store = MemoryStore(
@@ -367,7 +369,7 @@ def test_refresh_bootstrap_prefix_omits_cohort_after_bootstrap_complete() -> (
         ),
     )
     store.write_document(IDENTITY_MD_REL, "id")
-    store.write_document(USER_MD_REL, load_user_md_template_text())
+    store.write_document(USER_MD_REL, load_template_seed_text(USER_MD_REL))
     runtime = TurnRuntimeContext(
         channel=ChannelKind.TELEGRAM,
         implicit_signal_bundle=None,
@@ -730,7 +732,7 @@ def test_bootstrap_proactive_telegram_profile_collection(tmp_path) -> None:
         bundle=PromptBundle(
             identity="identity",
             soul="soul",
-            user_md=load_user_md_template_text(),
+            user_md=load_template_seed_text(USER_MD_REL),
             memory_md="",
         ),
         context=ContextMeta(

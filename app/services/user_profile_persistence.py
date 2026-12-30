@@ -17,9 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.companion_harness.memory.memory_store import MemoryStore
 from app.core.companion_harness.memory.memory_store_path_constants import (
     CONTEXT_JSON_REL,
+    USER_MD_REL,
 )
 from app.core.companion_harness.memory.user_md_identity import (
-    USER_MD_REL,
     fill_user_md_identity_fields,
     identity_field_values_for_snapshot,
 )
