@@ -56,7 +56,6 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
-from unittest.mock import Base as _UnittestMockBase
 
 from loguru import logger
 from pydantic import (
@@ -66,7 +65,9 @@ from pydantic import (
     ValidationError,
     field_validator,
 )
-from pydantic_core import PydanticSerializationError
+from app.core.companion_harness.companion.message_string_candidates import (
+    message_string_candidates_from_value,
+)
 
 _MARKDOWN_JSON_FENCE_RE = re.compile(
     r"^\s*```(?:json)?\s*\r?\n?(.*?)\r?\n?```\s*$",
@@ -252,50 +253,24 @@ def _message_field(message: Any, field_name: str) -> Any:
     return getattr(message, field_name, None)
 
 
-def _string_candidates_from_value(value: Any) -> list[str]:
-    if isinstance(value, _UnittestMockBase):
-        return []
-    if isinstance(value, str):
-        return [value] if value.strip() else []
-    if isinstance(value, Mapping):
-        out: list[str] = []
-        for key in ("content", "text", "summary"):
-            out.extend(_string_candidates_from_value(value.get(key)))
-        return out
-    if isinstance(value, (list, tuple)):
-        out: list[str] = []
-        for item in value:
-            out.extend(_string_candidates_from_value(item))
-        return out
-    dump = getattr(value, "model_dump", None)
-    if callable(dump):
-        try:
-            return _string_candidates_from_value(dump())
-        except (PydanticSerializationError, TypeError, ValueError) as exc:
-            logger.warning(
-                "dual_llm_envelope_candidate_model_dump_failed value_type={} err={}",
-                type(value).__name__,
-                exc,
-            )
-            return []
-    out: list[str] = []
-    for key in ("content", "text", "summary"):
-        attr = getattr(value, key, None)
-        if isinstance(attr, str):
-            out.extend(_string_candidates_from_value(attr))
-    if out:
-        return out
-    return []
+_DUAL_LLM_ENVELOPE_MODEL_DUMP_FAILURE_LOG = (
+    "dual_llm_envelope_candidate_model_dump_failed"
+)
 
 
 def _dual_llm_message_candidate_texts(message: Any) -> list[str]:
-    content_candidates = _string_candidates_from_value(
-        _message_field(message, "content")
+    content_candidates = message_string_candidates_from_value(
+        _message_field(message, "content"),
+        model_dump_failure_log=_DUAL_LLM_ENVELOPE_MODEL_DUMP_FAILURE_LOG,
     )
     reasoning_candidates = [
-        *_string_candidates_from_value(_message_field(message, "reasoning")),
-        *_string_candidates_from_value(
-            _message_field(message, "reasoning_details")
+        *message_string_candidates_from_value(
+            _message_field(message, "reasoning"),
+            model_dump_failure_log=_DUAL_LLM_ENVELOPE_MODEL_DUMP_FAILURE_LOG,
+        ),
+        *message_string_candidates_from_value(
+            _message_field(message, "reasoning_details"),
+            model_dump_failure_log=_DUAL_LLM_ENVELOPE_MODEL_DUMP_FAILURE_LOG,
         ),
     ]
     return [*content_candidates, *reasoning_candidates]
