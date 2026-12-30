@@ -721,7 +721,7 @@ Open PRs checked: #4235 (`cursor/agent-maintenance-tasks-dec28-731`), #4232 (`cu
 
 ### Claimed (in progress — `cursor/agent-maintenance-tasks-dec30-734`)
 
-- [ ] **HYGIENE-2026-734** ruff I001: `loop/context.py` import sort. claimed `cursor/agent-maintenance-tasks-dec30-734`.
-- [ ] **HYGIENE-2026-735** ruff I001: `loop/track_policy.py` import sort. claimed `cursor/agent-maintenance-tasks-dec30-734`.
-- [ ] **HYGIENE-2026-736** ruff I001: `loop/in_turn_visible_text.py` import sort. claimed `cursor/agent-maintenance-tasks-dec30-734`.
-- [ ] **HYGIENE-2026-737** ruff I001: `loop/track_loop_plugin.py` import sort. claimed `cursor/agent-maintenance-tasks-dec30-734`.
+- [x] **HYGIENE-2026-734** ruff I001: `loop/context.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec30-734` / pull/4241.
+- [x] **HYGIENE-2026-735** ruff I001: `loop/track_policy.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec30-734` / pull/4241.
+- [x] **HYGIENE-2026-736** ruff I001: `loop/in_turn_visible_text.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec30-734` / pull/4241.
+- [x] **HYGIENE-2026-737** ruff I001: `loop/track_loop_plugin.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec30-734` / pull/4241.
