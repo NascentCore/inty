@@ -1127,6 +1127,28 @@ async def _dispatch(
     return await _dispatch_companion_named_tool(store, name, arguments)
 
 
+def _parse_tool_call_arguments_json(
+    arguments_json: str,
+    *,
+    tool_name: str,
+) -> dict[str, Any] | str:
+    """Parse tool arguments JSON; return an error string when invalid."""
+    from loguru import logger
+
+    raw = (arguments_json or "").strip()
+    try:
+        parsed: Any = json.loads(raw) if raw else {}
+    except json.JSONDecodeError as exc:
+        err = f"ERROR: invalid JSON arguments: {exc}"
+        logger.warning("tool {} json_error: {}", tool_name, err)
+        return err
+    if not isinstance(parsed, dict):
+        err = "ERROR: tool arguments must be a JSON object"
+        logger.warning("tool {} {}", tool_name, err)
+        return err
+    return parsed
+
+
 async def execute_tool_call(
     store: MemoryStore,
     name: str,
@@ -1137,17 +1159,9 @@ async def execute_tool_call(
 ) -> str:
     from loguru import logger
 
-    raw = (arguments_json or "").strip()
-    try:
-        parsed: dict[str, Any] = json.loads(raw) if raw else {}
-    except json.JSONDecodeError as exc:
-        err = f"ERROR: invalid JSON arguments: {exc}"
-        logger.warning("tool {} json_error: {}", name, err)
-        return err
-    if not isinstance(parsed, dict):
-        err = "ERROR: tool arguments must be a JSON object"
-        logger.warning("tool {} {}", name, err)
-        return err
+    parsed = _parse_tool_call_arguments_json(arguments_json, tool_name=name)
+    if isinstance(parsed, str):
+        return parsed
     try:
         out = await _dispatch(
             store,

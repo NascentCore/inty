@@ -497,23 +497,35 @@ def _dreaming_one_shot_curator_document_bodies(
     return current_bodies
 
 
-def _build_dreaming_curator_input(
+def _dreaming_curator_transcript_artifacts(
     store: MemoryStore,
     rows: list[ChatMessage],
-) -> DreamingCuratorInput:
-    """Package current MemoryDoc bodies and transcript for one-shot curation."""
+) -> tuple[tuple[str, ...], str]:
+    """Resolve daily gist paths and per-day transcript blocks for one-shot curation."""
     by_day = _rows_by_day(rows)
     daily_paths = tuple(
         DEFAULT_MEMORY_STORE_SCOPE_PATHS.memory_daily_gist(day)
         for day in sorted(by_day.keys())
     )
-    soul_body = store.read_document(SOUL_MD_REL)
-    soul_curator_doc, soul_frozen = _split_soul_appearance_section(soul_body)
-    companionship_body = _dreaming_one_shot_companionship_body(store)
     day_blocks = [
         _dreaming_transcript_block(store, day_rows, day_iso=day)
         for day, day_rows in sorted(by_day.items())
     ]
+    return daily_paths, "\n\n".join(day_blocks)
+
+
+def _build_dreaming_curator_input(
+    store: MemoryStore,
+    rows: list[ChatMessage],
+) -> DreamingCuratorInput:
+    """Package current MemoryDoc bodies and transcript for one-shot curation."""
+    daily_paths, transcript_block = _dreaming_curator_transcript_artifacts(
+        store,
+        rows,
+    )
+    soul_body = store.read_document(SOUL_MD_REL)
+    soul_curator_doc, soul_frozen = _split_soul_appearance_section(soul_body)
+    companionship_body = _dreaming_one_shot_companionship_body(store)
     required_paths = daily_paths + (
         MEMORY_MD_REL,
         USER_MD_REL,
@@ -531,7 +543,7 @@ def _build_dreaming_curator_input(
         required_paths=required_paths,
         current_bodies=current_bodies,
         soul_frozen_appearance=soul_frozen,
-        transcript_block="\n\n".join(day_blocks),
+        transcript_block=transcript_block,
     )
 
 

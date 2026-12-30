@@ -1116,11 +1116,10 @@ def _tool_bg_finish_envelope_delivery_fields(
     )
 
 
-def _resolve_tool_bg_delivery_plan(
+def _tool_bg_delivery_resolution_from_loop(
     *,
     loop_result: Any,
     appended_turn_msgs: list[dict[str, Any]],
-    total_tool_calls: int,
     skip_finish_envelope_routing: bool,
     resolved_client: Any,
     tool_api_id: str,
@@ -1128,7 +1127,8 @@ def _resolve_tool_bg_delivery_plan(
     trace_id: str,
     langsmith_slice: CompanionTurnLangsmithSlice,
     suppress_user_delivery: bool,
-) -> ToolBgDeliveryPlan:
+) -> tuple[_ToolBgLoopArtifactSummary, _ToolBgFinishEnvelopeDeliveryFields]:
+    """Summarize tool-bg loop artifacts and resolve user-facing delivery fields."""
     artifacts = _tool_bg_loop_artifact_summary(
         loop_result=loop_result,
         appended_turn_msgs=appended_turn_msgs,
@@ -1145,6 +1145,16 @@ def _resolve_tool_bg_delivery_plan(
         langsmith_slice=langsmith_slice,
         suppress_user_delivery=suppress_user_delivery,
     )
+    return artifacts, delivery
+
+
+def _tool_bg_delivery_plan_from_resolution(
+    *,
+    artifacts: _ToolBgLoopArtifactSummary,
+    delivery: _ToolBgFinishEnvelopeDeliveryFields,
+    appended_turn_msgs: list[dict[str, Any]],
+    total_tool_calls: int,
+) -> ToolBgDeliveryPlan:
     transcript_body = build_tool_background_transcript_body(
         display_text=delivery.display_text,
         appended_turn_msgs=appended_turn_msgs,
@@ -1163,6 +1173,38 @@ def _resolve_tool_bg_delivery_plan(
         image_paths=artifacts.image_paths,
         bg_ls_trace=artifacts.bg_ls_trace,
         bg_ls_llm_run=artifacts.bg_ls_llm_run,
+    )
+
+
+def _resolve_tool_bg_delivery_plan(
+    *,
+    loop_result: Any,
+    appended_turn_msgs: list[dict[str, Any]],
+    total_tool_calls: int,
+    skip_finish_envelope_routing: bool,
+    resolved_client: Any,
+    tool_api_id: str,
+    chat_completion_sync: ChatCompletionsSyncPort,
+    trace_id: str,
+    langsmith_slice: CompanionTurnLangsmithSlice,
+    suppress_user_delivery: bool,
+) -> ToolBgDeliveryPlan:
+    artifacts, delivery = _tool_bg_delivery_resolution_from_loop(
+        loop_result=loop_result,
+        appended_turn_msgs=appended_turn_msgs,
+        skip_finish_envelope_routing=skip_finish_envelope_routing,
+        resolved_client=resolved_client,
+        tool_api_id=tool_api_id,
+        chat_completion_sync=chat_completion_sync,
+        trace_id=trace_id,
+        langsmith_slice=langsmith_slice,
+        suppress_user_delivery=suppress_user_delivery,
+    )
+    return _tool_bg_delivery_plan_from_resolution(
+        artifacts=artifacts,
+        delivery=delivery,
+        appended_turn_msgs=appended_turn_msgs,
+        total_tool_calls=total_tool_calls,
     )
 
 

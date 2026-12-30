@@ -275,6 +275,36 @@ class ConversationCompactor:
             )
         return None
 
+    def _maybe_compact_over_budget(
+        self,
+        *,
+        system_messages: list[dict[str, Any]],
+        old_dialogue: list[dict[str, Any]],
+        recent_dialogue: list[dict[str, Any]],
+        turn: int,
+        before_chars: int,
+    ) -> CompactionOutcome:
+        """Absorb evicted dialogue into state and shrink the active message stack."""
+        next_state = self._absorb_old_dialogue(
+            old_dialogue=old_dialogue, turn=turn
+        )
+        compacted_messages, after_chars = self._shrink_dialogue_with_compaction(
+            system_messages=system_messages,
+            recent_dialogue=recent_dialogue,
+            next_state=next_state,
+            turn=turn,
+            before_chars=before_chars,
+        )
+        self._state = next_state
+        return CompactionOutcome(
+            messages=compacted_messages,
+            state=next_state,
+            did_compact=True,
+            reason="over_budget_compacted",
+            approx_chars_before=before_chars,
+            approx_chars_after=after_chars,
+        )
+
     def maybe_compact(
         self, *, messages: list[dict[str, Any]], turn: int
     ) -> CompactionOutcome:
@@ -290,26 +320,12 @@ class ConversationCompactor:
         )
         if no_op is not None:
             return no_op
-
-        next_state = self._absorb_old_dialogue(
-            old_dialogue=old_dialogue, turn=turn
-        )
-        compacted_messages, after_chars = self._shrink_dialogue_with_compaction(
+        return self._maybe_compact_over_budget(
             system_messages=system_messages,
+            old_dialogue=old_dialogue,
             recent_dialogue=recent_dialogue,
-            next_state=next_state,
             turn=turn,
             before_chars=before_chars,
-        )
-        self._state = next_state
-
-        return CompactionOutcome(
-            messages=compacted_messages,
-            state=next_state,
-            did_compact=True,
-            reason="over_budget_compacted",
-            approx_chars_before=before_chars,
-            approx_chars_after=after_chars,
         )
 
     def _shrink_dialogue_with_compaction(

@@ -847,6 +847,40 @@ def _companion_turn_user_tail_uuid_and_messages(
     return user_msg_uuid, tail_user_messages, ts_user
 
 
+def _companion_turn_user_tail_identity(
+    *,
+    tail_bundle: _CompanionTurnTailLoadedBundle,
+    runtime_flags: CompanionTurnRuntimeFlags,
+    input_batch: Any,
+    preset_user_msg_uuid: str | None,
+    track: CompanionTurnTrack,
+    user_message_batch: UserMessageBatch | None,
+) -> tuple[
+    str,
+    tuple[TurnTailUserMessage, ...],
+    UserMessageBatch,
+    datetime,
+    str,
+]:
+    """Resolve tail user ids/messages and the InputQueue batch for one turn."""
+    user_text = tail_bundle.user_text
+    implicit_sign_on_turn = runtime_flags.implicit_sign_on_turn
+    user_msg_uuid, tail_user_messages, ts_user = (
+        _companion_turn_user_tail_uuid_and_messages(
+            input_batch=input_batch,
+            user_text=user_text,
+            preset_user_msg_uuid=preset_user_msg_uuid,
+            implicit_sign_on_turn=implicit_sign_on_turn,
+        )
+    )
+    resolved_batch = _resolve_companion_turn_user_message_batch(
+        track=track,
+        user_msg_uuid=user_msg_uuid,
+        user_message_batch=user_message_batch,
+    )
+    return user_msg_uuid, tail_user_messages, resolved_batch, ts_user, user_text
+
+
 def _resolve_companion_turn_user_tail_context(
     *,
     store: Any,
@@ -866,19 +900,16 @@ def _resolve_companion_turn_user_tail_context(
         transcript_llm_window_max_messages=transcript_llm_window_max_messages,
     )
     loaded_state = tail_bundle.loaded_state
-    user_text = tail_bundle.user_text
     context = loaded_state.context
-    implicit_sign_on_turn = runtime_flags.implicit_sign_on_turn
-    user_msg_uuid, tail_user_messages, ts_user = _companion_turn_user_tail_uuid_and_messages(
-        input_batch=input_batch,
-        user_text=user_text,
-        preset_user_msg_uuid=preset_user_msg_uuid,
-        implicit_sign_on_turn=implicit_sign_on_turn,
-    )
-    user_message_batch = _resolve_companion_turn_user_message_batch(
-        track=track,
-        user_msg_uuid=user_msg_uuid,
-        user_message_batch=user_message_batch,
+    user_msg_uuid, tail_user_messages, user_message_batch, ts_user, user_text = (
+        _companion_turn_user_tail_identity(
+            tail_bundle=tail_bundle,
+            runtime_flags=runtime_flags,
+            input_batch=input_batch,
+            preset_user_msg_uuid=preset_user_msg_uuid,
+            track=track,
+            user_message_batch=user_message_batch,
+        )
     )
     return _CompanionTurnUserTailContext(
         loaded_state=loaded_state,
