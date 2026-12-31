@@ -700,3 +700,17 @@ Open PRs checked: #3834 (`cursor/phase-2-tracksystemrecipe-b95a`), #3837 (`curso
 - [x] **HYGIENE-2026-179** `companion/test_lifecycle_invariants.py` — assert `AWAKE_TURN_ALLOWED_APPEND_JSONL` + `AWAKE_TURN_TOOL_BACKGROUND_LOG_JSONL` match `DEFAULT_MEMORY_STORE_SCOPE_PATHS` transcript/tool-background accessors. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-180** `memory/test_memory_store_scope.py` — assert doctrine getters (`get_imate_axiom_system_text` / `get_inty_facts_system_text` / `get_safety_system_text`) match `load_template_seed_text` for canonical `*_MD_REL` paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
 - [x] **HYGIENE-2026-181** `memory/test_memory_store_document_mapping.py` — assert `_REL_TO_KIND` mapped static paths match `MemoryStoreScopePaths` accessor rel paths. Fixed in `cursor/agent-maintenance-tasks-d3c7` / pull/3868.
+
+## 2026-12-31 scan (cron)
+
+Source: `ruff check app/core/companion_harness/ --select I001`; open `agent-maintenance` PR overlap through #4241 (HYGIENE-734..737 loop), #4238 (memory client_time/living_sphere_curator + loop context/track_policy), #4235 (731..733 turn), #4232 (728..730), #4229 (725..727), #4226 (721..724 tools tests + companion_user_feedback inline), #4223 (718..720 dual-LLM), #4213 (706..708), #4207 (700..702), #4204 (686..688), #4202 (697..699) — unclaimed `prompting/*` + `tools/*` production I001 below.
+
+Open PRs checked: #4241 (`cursor/agent-maintenance-tasks-dec30-734`), #4238 (`cursor/agent-maintenance-tasks-dec29-734`), #4235 (`cursor/agent-maintenance-tasks-dec28-731`), #4232 (`cursor/agent-maintenance-tasks-dec27-728`), #4229 (`cursor/agent-maintenance-tasks-dec26-725`), #4226 (`cursor/agent-maintenance-tasks-dec25-721`), #4223 (`cursor/agent-maintenance-tasks-dec24-718`), #4213 (`cursor/agent-maintenance-tasks-dec20-706`), #4207 (`cursor/agent-maintenance-tasks-dec18-700`), #4204 (`cursor/agent-maintenance-tasks-dec17-686`), #4202 (`cursor/agent-maintenance-tasks-dec16-697`) — no overlap with tasks below.
+
+### Claimed (in progress — `cursor/agent-maintenance-tasks-dec31-738`)
+
+- [x] **HYGIENE-2026-738** ruff I001: `prompting/contextual.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec31-738` / pull/4244.
+- [x] **HYGIENE-2026-739** ruff I001: `prompting/template.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec31-738` / pull/4244.
+- [x] **HYGIENE-2026-740** ruff I001: `prompting/track_composer.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec31-738` / pull/4244.
+- [x] **HYGIENE-2026-741** ruff I001: `tools/read_web_page.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec31-738` / pull/4244.
+- [x] **HYGIENE-2026-742** ruff I001: `tools/runtime.py` import sort. Fixed in `cursor/agent-maintenance-tasks-dec31-738` / pull/4244.
