@@ -248,6 +248,33 @@ def _langsmith_parent_turn_lane_for_track(
     return langsmith_inty_turn_lane_for_companion_track(companion_turn_track)
 
 
+def _langsmith_parent_turn_context_from_root_descriptor(
+    *,
+    companion_turn_track: CompanionTurnTrack | None,
+    inner_tick_turn: bool,
+    inner_tick_activity: InnerTickActivity | None,
+    implicit_user_signed_on: bool,
+    run_name: str,
+    run_tags: list[str],
+    descriptor_lane: str,
+    lane_inputs: dict[str, Any],
+) -> _LangsmithParentTurnContext:
+    """Assemble parent LangSmith context after flags and root descriptor are known."""
+    turn_lane = _langsmith_parent_turn_lane_for_track(
+        companion_turn_track=companion_turn_track,
+        descriptor_lane=descriptor_lane,
+    )
+    return _LangsmithParentTurnContext(
+        inner_tick_turn=inner_tick_turn,
+        inner_tick_activity=inner_tick_activity,
+        implicit_user_signed_on=implicit_user_signed_on,
+        turn_lane=turn_lane,
+        run_name=run_name,
+        run_tags=run_tags,
+        lane_inputs=lane_inputs,
+    )
+
+
 def _resolve_langsmith_parent_turn_context(
     *,
     user_id: str,
@@ -277,17 +304,14 @@ def _resolve_langsmith_parent_turn_context(
             implicit_user_signed_on=implicit_user_signed_on,
         )
     )
-    turn_lane = _langsmith_parent_turn_lane_for_track(
+    return _langsmith_parent_turn_context_from_root_descriptor(
         companion_turn_track=companion_turn_track,
-        descriptor_lane=turn_lane,
-    )
-    return _LangsmithParentTurnContext(
         inner_tick_turn=inner_tick_turn,
         inner_tick_activity=inner_tick_activity,
         implicit_user_signed_on=implicit_user_signed_on,
-        turn_lane=turn_lane,
         run_name=run_name,
         run_tags=run_tags,
+        descriptor_lane=turn_lane,
         lane_inputs=lane_inputs,
     )
 

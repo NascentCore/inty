@@ -555,56 +555,36 @@ def _companion_turn_transcript_rel_and_assistant_msg_uuid(
     return rel_tr, assistant_msg_uuid
 
 
-def _persist_companion_turn_transcript_user_side(
-    *,
-    store: Any,
-    rel_tr: str,
-    track: CompanionTurnTrack,
-    implicit_sign_on_turn: bool,
-    in_turn_sync_persisted_transcript: bool,
-    tail_user_messages: Any,
-    trace_id: str,
-    user_msg_uuid: str,
-    ts_user: Any,
-) -> None:
-    """Append user-side transcript rows for one companion turn."""
-    _append_companion_turn_user_transcript_side(
-        store=store,
-        rel_tr=rel_tr,
-        track=track,
-        implicit_sign_on_turn=implicit_sign_on_turn,
-        in_turn_sync_persisted_transcript=in_turn_sync_persisted_transcript,
-        tail_user_messages=tail_user_messages,
-        trace_id=trace_id,
-        user_msg_uuid=user_msg_uuid,
-        ts_user=ts_user,
-    )
-
-
-def _persist_companion_turn_transcript(
+def _persist_companion_turn_transcript_user_from_prepared(
     *,
     prepared: _CompanionTurnPrepared,
-    loop_outcome: _CompanionTurnAgenticLoopOutcome,
-) -> str:
-    """Append user and assistant transcript rows after one agentic loop completes."""
-    implicit_sign_on_turn = prepared.runtime_flags.implicit_sign_on_turn
-    rel_tr, assistant_msg_uuid = _companion_turn_transcript_rel_and_assistant_msg_uuid(
-        track=prepared.track,
-        implicit_sign_on_turn=implicit_sign_on_turn,
-        last_interim_assistant_msg_uuid=loop_outcome.last_interim_assistant_msg_uuid,
-    )
-    _persist_companion_turn_transcript_user_side(
+    rel_tr: str,
+) -> None:
+    """Append user-side transcript rows for one prepared companion turn."""
+    runtime_flags = prepared.runtime_flags
+    _append_companion_turn_user_transcript_side(
         store=prepared.store,
         rel_tr=rel_tr,
         track=prepared.track,
-        implicit_sign_on_turn=implicit_sign_on_turn,
+        implicit_sign_on_turn=runtime_flags.implicit_sign_on_turn,
         in_turn_sync_persisted_transcript=prepared.in_turn_sync_persisted_transcript,
         tail_user_messages=prepared.tail_user_messages,
         trace_id=prepared.trace_id,
         user_msg_uuid=prepared.user_msg_uuid,
         ts_user=prepared.ts_user,
     )
-    _persist_companion_turn_transcript_assistant_side(
+
+
+def _persist_companion_turn_transcript_assistant_from_prepared(
+    *,
+    prepared: _CompanionTurnPrepared,
+    loop_outcome: _CompanionTurnAgenticLoopOutcome,
+    rel_tr: str,
+    assistant_msg_uuid: str,
+) -> None:
+    """Append ai_private splice and assistant transcript rows after one loop."""
+    runtime_flags = prepared.runtime_flags
+    _persist_companion_turn_ai_private_and_assistant_transcript(
         store=prepared.store,
         rel_tr=rel_tr,
         track=prepared.track,
@@ -617,43 +597,32 @@ def _persist_companion_turn_transcript(
         skip_proactive_assistant_transcript_row=loop_outcome.skip_proactive_assistant_transcript_row,
         significance_meta=loop_outcome.significance_meta,
         turn_recall=loop_outcome.turn_recall,
-        inner_tick_turn=prepared.runtime_flags.inner_tick_turn,
+        inner_tick_turn=runtime_flags.inner_tick_turn,
+    )
+
+
+def _persist_companion_turn_transcript(
+    *,
+    prepared: _CompanionTurnPrepared,
+    loop_outcome: _CompanionTurnAgenticLoopOutcome,
+) -> str:
+    """Append user and assistant transcript rows after one agentic loop completes."""
+    rel_tr, assistant_msg_uuid = _companion_turn_transcript_rel_and_assistant_msg_uuid(
+        track=prepared.track,
+        implicit_sign_on_turn=prepared.runtime_flags.implicit_sign_on_turn,
+        last_interim_assistant_msg_uuid=loop_outcome.last_interim_assistant_msg_uuid,
+    )
+    _persist_companion_turn_transcript_user_from_prepared(
+        prepared=prepared,
+        rel_tr=rel_tr,
+    )
+    _persist_companion_turn_transcript_assistant_from_prepared(
+        prepared=prepared,
+        loop_outcome=loop_outcome,
+        rel_tr=rel_tr,
+        assistant_msg_uuid=assistant_msg_uuid,
     )
     return assistant_msg_uuid
-
-
-def _persist_companion_turn_transcript_assistant_side(
-    *,
-    store: Any,
-    rel_tr: str,
-    track: CompanionTurnTrack,
-    user_msg_uuid: str,
-    trace_id: str,
-    ai_private_splice_plan: AiPrivateSplicePlan,
-    last_text: str,
-    assistant_msg_uuid: str,
-    skip_final_transcript_assistant_row: bool,
-    skip_proactive_assistant_transcript_row: bool,
-    significance_meta: dict[str, Any] | None,
-    turn_recall: str | None,
-    inner_tick_turn: bool,
-) -> None:
-    """Append ai_private splice and assistant transcript rows for one companion turn."""
-    _persist_companion_turn_ai_private_and_assistant_transcript(
-        store=store,
-        rel_tr=rel_tr,
-        track=track,
-        user_msg_uuid=user_msg_uuid,
-        trace_id=trace_id,
-        ai_private_splice_plan=ai_private_splice_plan,
-        last_text=last_text,
-        assistant_msg_uuid=assistant_msg_uuid,
-        skip_final_transcript_assistant_row=skip_final_transcript_assistant_row,
-        skip_proactive_assistant_transcript_row=skip_proactive_assistant_transcript_row,
-        significance_meta=significance_meta,
-        turn_recall=turn_recall,
-        inner_tick_turn=inner_tick_turn,
-    )
 
 
 async def _await_tool_background_idle_if_configured(

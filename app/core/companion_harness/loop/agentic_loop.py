@@ -464,9 +464,10 @@ def _append_prompt_plan_interim_transcript_and_update_state(
     return assistant_msg_uuid, had_tool_calls
 
 
-async def _persist_prompt_plan_interim_assistant(
+async def _append_and_emit_prompt_plan_interim_assistant_round(
     message: Any,
     *,
+    body: str,
     store: MemoryStore,
     transcript_rel: str,
     trace_id: str,
@@ -477,15 +478,7 @@ async def _persist_prompt_plan_interim_assistant(
     emit_every_round: bool,
     state: _PromptPlanInterimPersistState,
 ) -> None:
-    state.round_index += 1
-    body = resolve_in_turn_assistant_visible_text(message)
-    if body is None:
-        _warn_prompt_plan_missing_visible_text_with_tool_calls(
-            message=message,
-            trace_id=trace_id,
-            round_index=state.round_index,
-        )
-        return
+    """Persist one visible interim assistant round, then emit user-visible output."""
     assistant_msg_uuid, had_tool_calls = (
         _append_prompt_plan_interim_transcript_and_update_state(
             message=message,
@@ -508,6 +501,43 @@ async def _persist_prompt_plan_interim_assistant(
         langsmith_run_id=langsmith_run_id,
         round_index=state.round_index,
         assistant_msg_uuid=assistant_msg_uuid,
+    )
+
+
+async def _persist_prompt_plan_interim_assistant(
+    message: Any,
+    *,
+    store: MemoryStore,
+    transcript_rel: str,
+    trace_id: str,
+    user_msg_uuid: str,
+    langsmith_trace_id: str,
+    langsmith_run_id: str,
+    interim_output_sink: Any,
+    emit_every_round: bool,
+    state: _PromptPlanInterimPersistState,
+) -> None:
+    state.round_index += 1
+    body = resolve_in_turn_assistant_visible_text(message)
+    if body is None:
+        _warn_prompt_plan_missing_visible_text_with_tool_calls(
+            message=message,
+            trace_id=trace_id,
+            round_index=state.round_index,
+        )
+        return
+    await _append_and_emit_prompt_plan_interim_assistant_round(
+        message=message,
+        body=body,
+        store=store,
+        transcript_rel=transcript_rel,
+        trace_id=trace_id,
+        user_msg_uuid=user_msg_uuid,
+        langsmith_trace_id=langsmith_trace_id,
+        langsmith_run_id=langsmith_run_id,
+        interim_output_sink=interim_output_sink,
+        emit_every_round=emit_every_round,
+        state=state,
     )
 
 

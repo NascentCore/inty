@@ -969,15 +969,13 @@ def append_profile_collection_system_messages(
     return out
 
 
-def _extend_tool_side_capability_persona_output_slices(
+def _extend_tool_side_capability_slices_for_compact_stack(
     out: list[dict[str, Any]],
     *,
     bundle: PromptBundle,
-    context: ContextMeta,
     inner_tick_turn: bool,
-    skip_memory_blocks: bool,
 ) -> None:
-    """Append capability, persona, and output slices for tool-side compact stacks."""
+    """Append capability system slices for tool-side compact stacks."""
     out.extend(
         _capability_system_messages(
             bundle=bundle,
@@ -988,6 +986,17 @@ def _extend_tool_side_capability_persona_output_slices(
             interactive_bootstrap_active=False,
         )
     )
+
+
+def _extend_tool_side_persona_slices_for_compact_stack(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    inner_tick_turn: bool,
+    skip_memory_blocks: bool,
+) -> None:
+    """Append persona system slices for tool-side compact stacks."""
     out.extend(
         _persona_system_messages(
             bundle=bundle,
@@ -998,6 +1007,14 @@ def _extend_tool_side_capability_persona_output_slices(
             interactive_bootstrap_active=False,
         )
     )
+
+
+def _extend_tool_side_output_slices_for_compact_stack(
+    out: list[dict[str, Any]],
+    *,
+    inner_tick_turn: bool,
+) -> None:
+    """Append output-contract system slices for tool-side compact stacks."""
     out.extend(
         _output_system_messages(
             inner_tick_turn=inner_tick_turn,
@@ -1009,6 +1026,33 @@ def _extend_tool_side_capability_persona_output_slices(
             include_significance_perception_slice=False,
             chat_branch_no_tool_api=False,
         )
+    )
+
+
+def _extend_tool_side_capability_persona_output_slices(
+    out: list[dict[str, Any]],
+    *,
+    bundle: PromptBundle,
+    context: ContextMeta,
+    inner_tick_turn: bool,
+    skip_memory_blocks: bool,
+) -> None:
+    """Append capability, persona, and output slices for tool-side compact stacks."""
+    _extend_tool_side_capability_slices_for_compact_stack(
+        out,
+        bundle=bundle,
+        inner_tick_turn=inner_tick_turn,
+    )
+    _extend_tool_side_persona_slices_for_compact_stack(
+        out,
+        bundle=bundle,
+        context=context,
+        inner_tick_turn=inner_tick_turn,
+        skip_memory_blocks=skip_memory_blocks,
+    )
+    _extend_tool_side_output_slices_for_compact_stack(
+        out,
+        inner_tick_turn=inner_tick_turn,
     )
 
 

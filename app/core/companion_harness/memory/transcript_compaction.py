@@ -366,37 +366,16 @@ class ConversationCompactor:
     def _absorb_old_dialogue(
         self, *, old_dialogue: list[dict[str, Any]], turn: int
     ) -> CompactionState:
-        chunks = _chunk_messages(
-            messages=old_dialogue,
-            max_messages=self._config.max_messages_per_episode,
+        new_episodes = _episodes_from_old_dialogue(
+            old_dialogue=old_dialogue,
+            turn=turn,
+            max_messages_per_episode=self._config.max_messages_per_episode,
         )
-        new_episodes: list[MemoryEpisode] = [
-            _build_episode(chunk=chunk, turn=turn) for chunk in chunks if chunk
-        ]
-        merged_episodes = [*self._state.episodic_memory, *new_episodes]
-        merged_episodes = _trim_episodes(
-            episodes=merged_episodes,
-            max_entries=self._config.max_episodic_entries,
-        )
-
-        merged_semantic = _merge_semantic_memory(
-            existing=self._state.semantic_memory,
+        return _compaction_state_after_absorbing_episodes(
+            previous=self._state,
             new_episodes=new_episodes,
             turn=turn,
-            max_entries=self._config.max_semantic_entries,
-        )
-
-        next_summary = _merge_running_summary(
-            previous_summary=self._state.running_summary,
-            new_episodes=new_episodes,
-            max_chars=self._config.summary_max_chars,
-        )
-
-        return CompactionState(
-            running_summary=next_summary,
-            episodic_memory=merged_episodes,
-            semantic_memory=merged_semantic,
-            compaction_count=self._state.compaction_count + 1,
+            config=self._config,
         )
 
     def _build_compaction_system_prompt(
@@ -487,6 +466,20 @@ def _chunk_messages(
         messages[i : i + max_messages]
         for i in range(0, len(messages), max_messages)
     ]
+
+
+def _episodes_from_old_dialogue(
+    *,
+    old_dialogue: list[dict[str, Any]],
+    turn: int,
+    max_messages_per_episode: int,
+) -> list[MemoryEpisode]:
+    """Chunk absorbed dialogue into episodic memory records."""
+    chunks = _chunk_messages(
+        messages=old_dialogue,
+        max_messages=max_messages_per_episode,
+    )
+    return [_build_episode(chunk=chunk, turn=turn) for chunk in chunks if chunk]
 
 
 def _build_episode(*, chunk: list[dict[str, Any]], turn: int) -> MemoryEpisode:
@@ -749,6 +742,37 @@ def _merge_running_summary(
     if len(merged) <= max_chars:
         return merged
     return merged[-max_chars:]
+
+
+def _compaction_state_after_absorbing_episodes(
+    *,
+    previous: CompactionState,
+    new_episodes: list[MemoryEpisode],
+    turn: int,
+    config: CompactionConfig,
+) -> CompactionState:
+    """Merge new dialogue episodes into episodic, semantic, and running summary tiers."""
+    merged_episodes = _trim_episodes(
+        episodes=[*previous.episodic_memory, *new_episodes],
+        max_entries=config.max_episodic_entries,
+    )
+    merged_semantic = _merge_semantic_memory(
+        existing=previous.semantic_memory,
+        new_episodes=new_episodes,
+        turn=turn,
+        max_entries=config.max_semantic_entries,
+    )
+    next_summary = _merge_running_summary(
+        previous_summary=previous.running_summary,
+        new_episodes=new_episodes,
+        max_chars=config.summary_max_chars,
+    )
+    return CompactionState(
+        running_summary=next_summary,
+        episodic_memory=merged_episodes,
+        semantic_memory=merged_semantic,
+        compaction_count=previous.compaction_count + 1,
+    )
 
 
 def _rank_episodes_for_retrieval(
