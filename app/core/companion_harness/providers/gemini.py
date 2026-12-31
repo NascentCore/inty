@@ -110,10 +110,14 @@ def _build_http_options(http_options: dict[str, Any] | None) -> Any:
     return types.HttpOptions(**http_options)
 
 
-def _build_gemini_client(options: GeminiClientOptions) -> Any:
-    if options.credentials_path and os.path.exists(options.credentials_path):
-        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = options.credentials_path
+def _apply_gemini_credentials_env(credentials_path: str | None) -> None:
+    if credentials_path and os.path.exists(credentials_path):
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
 
+
+def _gemini_client_constructor_kwargs(
+    options: GeminiClientOptions,
+) -> dict[str, Any]:
     kwargs: dict[str, Any] = {}
     if options.api_key:
         kwargs["api_key"] = options.api_key
@@ -125,12 +129,27 @@ def _build_gemini_client(options: GeminiClientOptions) -> Any:
         kwargs["location"] = options.location
     if options.http_options:
         kwargs["http_options"] = _build_http_options(options.http_options)
+    return kwargs
 
-    if options.clear_google_env:
+
+def _instantiate_gemini_client(
+    *,
+    constructor_kwargs: dict[str, Any],
+    clear_google_env: bool,
+) -> Any:
+    if clear_google_env:
         with _without_google_env():
-            client = genai.Client(**kwargs)
-    else:
-        client = genai.Client(**kwargs)
+            return genai.Client(**constructor_kwargs)
+    return genai.Client(**constructor_kwargs)
+
+
+def _build_gemini_client(options: GeminiClientOptions) -> Any:
+    _apply_gemini_credentials_env(options.credentials_path)
+    constructor_kwargs = _gemini_client_constructor_kwargs(options)
+    client = _instantiate_gemini_client(
+        constructor_kwargs=constructor_kwargs,
+        clear_google_env=options.clear_google_env,
+    )
     if not options.wrap_langsmith:
         return client
 

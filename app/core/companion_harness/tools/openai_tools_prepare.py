@@ -49,6 +49,24 @@ def openai_function_tool(
     return {"type": "function", "function": fn}
 
 
+def _prepare_one_openai_tool_for_chat_completions(
+    item: dict[str, Any],
+    *,
+    effective_strict: bool,
+) -> dict[str, Any]:
+    """Shallow-copy one tool entry; set ``function.strict`` when type is function."""
+    tool = dict(item)
+    if tool.get("type") != "function":
+        return tool
+    fn = tool.get("function")
+    if not isinstance(fn, dict):
+        return tool
+    fn_copy = dict(fn)
+    fn_copy["strict"] = effective_strict
+    tool["function"] = fn_copy
+    return tool
+
+
 def prepare_openai_tools_for_chat_completions(
     tools: list[dict[str, Any]],
     *,
@@ -69,19 +87,10 @@ def prepare_openai_tools_for_chat_completions(
         if not isinstance(item, dict):
             out.append(item)
             continue
-        tool = dict(item)
-        if tool.get("type") != "function":
-            out.append(tool)
-            continue
-        fn = tool.get("function")
-        if not isinstance(fn, dict):
-            out.append(tool)
-            continue
-        fn_copy = dict(fn)
-        if effective_strict:
-            fn_copy["strict"] = True
-        else:
-            fn_copy["strict"] = False
-        tool["function"] = fn_copy
-        out.append(tool)
+        out.append(
+            _prepare_one_openai_tool_for_chat_completions(
+                item,
+                effective_strict=effective_strict,
+            )
+        )
     return out
